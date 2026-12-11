@@ -24,6 +24,8 @@ Swagger arayüzü: `http://localhost:5133/swagger` (yalnızca Development ortam�
 
 Üretimde aynı adlar (`ConnectionStrings__Default`, `Jwt__SigningKey`) barındırma panelinde ortam değişkeni olarak tanımlanır. Gerçek ortam değişkenleri `.env` dosyasından önceliklidir.
 
+Android uygulaması [mobile](mobile/README.md) klasöründedir.
+
 ## Projeler
 
 | Proje | Sorumluluk |

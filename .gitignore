@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# .NET kuralı "Debug/" Android kaynak klasörünü dışlamasın
+!mobile/android/app/src/debug/
