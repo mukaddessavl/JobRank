@@ -27,6 +27,13 @@ public sealed class AdminController(
     public Task<AdminProfessionDto> UpdateProfession(int id, SaveProfessionRequest request, CancellationToken ct) =>
         professions.UpdateAsync(AdminId, id, request, ct);
 
+    [HttpPatch("professions/{id:int}")]
+    public async Task<IActionResult> SetProfessionActive(int id, SetActiveRequest request, CancellationToken ct)
+    {
+        await professions.SetActiveAsync(AdminId, id, request.IsActive!.Value, ct);
+        return NoContent();
+    }
+
     [HttpDelete("professions/{id:int}")]
     public async Task<IActionResult> DeleteProfession(int id, CancellationToken ct)
     {
@@ -49,6 +56,13 @@ public sealed class AdminController(
     [HttpPut("questions/{id:int}")]
     public Task<AdminQuestionDto> UpdateQuestion(int id, SaveQuestionRequest request, CancellationToken ct) =>
         questions.UpdateAsync(AdminId, id, request, ct);
+
+    [HttpPatch("questions/{id:int}")]
+    public async Task<IActionResult> SetQuestionActive(int id, SetActiveRequest request, CancellationToken ct)
+    {
+        await questions.SetActiveAsync(AdminId, id, request.IsActive!.Value, ct);
+        return NoContent();
+    }
 
     [HttpDelete("questions/{id:int}")]
     public async Task<IActionResult> DeleteQuestion(int id, CancellationToken ct)

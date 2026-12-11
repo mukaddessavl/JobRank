@@ -48,6 +48,7 @@ public interface IQuestionAdminService
     Task<PagedResult<AdminQuestionDto>> GetPageAsync(Guid adminId, QuestionQuery query, CancellationToken ct);
     Task<AdminQuestionDto> CreateAsync(Guid adminId, SaveQuestionRequest request, CancellationToken ct);
     Task<AdminQuestionDto> UpdateAsync(Guid adminId, int id, SaveQuestionRequest request, CancellationToken ct);
+    Task SetActiveAsync(Guid adminId, int id, bool isActive, CancellationToken ct);
     Task DeleteAsync(Guid adminId, int id, CancellationToken ct);
 }
 
@@ -120,6 +121,18 @@ public sealed class QuestionAdminService(IAppDbContext db, AdminAccess access) :
         return ToDto(question);
     }
 
+    public async Task SetActiveAsync(Guid adminId, int id, bool isActive, CancellationToken ct)
+    {
+        var professionId = await access.RequireQuestionAdminAsync(adminId, ct);
+        var updated = await db.Questions
+            .Where(q => q.Id == id && q.ProfessionId == professionId)
+            .ExecuteUpdateAsync(s => s.SetProperty(q => q.IsActive, isActive), ct);
+        if (updated == 0)
+        {
+            throw NotFound();
+        }
+    }
+
     public async Task DeleteAsync(Guid adminId, int id, CancellationToken ct)
     {
         var question = await FindOwnAsync(adminId, id, ct);
@@ -150,7 +163,7 @@ public sealed class QuestionAdminService(IAppDbContext db, AdminAccess access) :
     {
         var professionId = await access.RequireQuestionAdminAsync(adminId, ct);
         return await db.Questions.SingleOrDefaultAsync(q => q.Id == id && q.ProfessionId == professionId, ct)
-            ?? throw new AppException(ErrorKind.NotFound, "question_not_found", "Soru bulunamadı.");
+            ?? throw NotFound();
     }
 
     private Task<bool> WasPlayedAsync(int id, CancellationToken ct) =>
@@ -179,6 +192,9 @@ public sealed class QuestionAdminService(IAppDbContext db, AdminAccess access) :
     private static AdminQuestionDto ToDto(Question q) => new(
         q.Id, q.Topic, q.Difficulty, q.Text, [q.OptionA, q.OptionB, q.OptionC, q.OptionD],
         q.CorrectOption, q.Explanation, q.IsActive);
+
+    private static AppException NotFound() =>
+        new(ErrorKind.NotFound, "question_not_found", "Soru bulunamadı.");
 
     private static AppException InUse() =>
         new(ErrorKind.Conflict, "question_in_use", "Bu soru maçlarda soruldu, silinemez. Yeni maçlarda çıkmaması için pasife al.");

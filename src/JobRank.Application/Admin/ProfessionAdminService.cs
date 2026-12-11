@@ -20,6 +20,7 @@ public interface IProfessionAdminService
     Task<IReadOnlyList<AdminProfessionDto>> GetAllAsync(Guid adminId, CancellationToken ct);
     Task<AdminProfessionDto> CreateAsync(Guid adminId, SaveProfessionRequest request, CancellationToken ct);
     Task<AdminProfessionDto> UpdateAsync(Guid adminId, int id, SaveProfessionRequest request, CancellationToken ct);
+    Task SetActiveAsync(Guid adminId, int id, bool isActive, CancellationToken ct);
     Task DeleteAsync(Guid adminId, int id, CancellationToken ct);
 }
 
@@ -48,6 +49,18 @@ public sealed class ProfessionAdminService(IAppDbContext db, AdminAccess access)
         await access.RequireSuperAdminAsync(adminId, ct);
         await SaveAsync(await FindAsync(id, ct), request, ct);
         return await GetAsync(id, ct);
+    }
+
+    public async Task SetActiveAsync(Guid adminId, int id, bool isActive, CancellationToken ct)
+    {
+        await access.RequireSuperAdminAsync(adminId, ct);
+        var updated = await db.Professions
+            .Where(p => p.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsActive, isActive), ct);
+        if (updated == 0)
+        {
+            throw NotFound();
+        }
     }
 
     public async Task DeleteAsync(Guid adminId, int id, CancellationToken ct)
@@ -115,7 +128,7 @@ public sealed class ProfessionAdminService(IAppDbContext db, AdminAccess access)
 
     private async Task<Profession> FindAsync(int id, CancellationToken ct) =>
         await db.Professions.SingleOrDefaultAsync(p => p.Id == id, ct)
-        ?? throw new AppException(ErrorKind.NotFound, "profession_not_found", "Meslek bulunamadı.");
+        ?? throw NotFound();
 
     private async Task<AdminProfessionDto> GetAsync(int id, CancellationToken ct) =>
         (await QueryAsync(db.Professions.Where(p => p.Id == id), ct)).Single();
@@ -144,6 +157,9 @@ public sealed class ProfessionAdminService(IAppDbContext db, AdminAccess access)
                 MatchRules.Distribution.All(d => own.GetValueOrDefault(d.Difficulty) >= d.Count));
         }).ToList();
     }
+
+    private static AppException NotFound() =>
+        new(ErrorKind.NotFound, "profession_not_found", "Meslek bulunamadı.");
 
     private static AppException NameTaken() =>
         new(ErrorKind.Conflict, "profession_name_taken", "Bu adda bir meslek zaten var.");

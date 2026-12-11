@@ -20,6 +20,7 @@ public sealed partial class ApiTests
         {
             ("GET", "professions", null), ("POST", "professions", NewProfession("X Mesleği")),
             ("PUT", "professions/1", NewProfession("X Mesleği")), ("DELETE", "professions/1", null),
+            ("PATCH", "professions/1", new { isActive = false }), ("PATCH", "questions/1", new { isActive = false }),
             ("GET", "questions", null), ("GET", "questions/overview", null), ("POST", "questions", NewQuestion()),
             ("PUT", "questions/1", NewQuestion()), ("DELETE", "questions/1", null),
             ("GET", "users", null), ("PUT", $"users/{id}/admin", new { isAdmin = true })
@@ -123,6 +124,50 @@ public sealed partial class ApiTests
         (await root.PutAsJsonAsync($"/api/admin/users/{adminId}/admin", new { isAdmin = false })).EnsureSuccessStatusCode();
         Assert.Equal("forbidden", await ErrorCodeAsync(
             await admin.GetAsync("/api/admin/questions"), HttpStatusCode.Forbidden));
+    }
+
+    [Fact]
+    public async Task Patch_changes_only_the_active_flag()
+    {
+        var (admin, _) = await SignUpAsync("root@example.test", _test.DefaultProfessionId);
+        await PromoteAsync("root@example.test");
+        var other = _test.AddProfession("Tasarımcı");
+
+        int ownId, foreignId;
+        await using (var db = _test.CreateContext())
+        {
+            var question = await db.Questions.FirstAsync(q => q.ProfessionId == _test.DefaultProfessionId);
+            ownId = question.Id;
+            foreignId = (await db.Questions.FirstAsync(q => q.ProfessionId == _test.DefaultProfessionId && q.Id != ownId)).Id;
+            await db.Questions.Where(q => q.Id == foreignId)
+                .ExecuteUpdateAsync(s => s.SetProperty(q => q.ProfessionId, other));
+        }
+
+        async Task<JsonElement> QuestionAsync() =>
+            (await admin.GetFromJsonAsync<JsonElement>("/api/admin/questions?pageSize=50"))
+            .GetProperty("items").EnumerateArray().Single(q => q.GetProperty("id").GetInt32() == ownId);
+
+        var before = await QuestionAsync();
+        foreach (var isActive in new[] { false, true })
+        {
+            Assert.Equal(HttpStatusCode.NoContent, (await admin.PatchAsJsonAsync(
+                $"/api/admin/questions/{ownId}", new { isActive })).StatusCode);
+            Assert.Equal(isActive, (await QuestionAsync()).GetProperty("isActive").GetBoolean());
+        }
+
+        Assert.Equal(before.GetRawText(), (await QuestionAsync()).GetRawText());
+
+        // Alan gönderilmezse kayıt sessizce pasife alınmaz.
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await admin.PatchAsJsonAsync($"/api/admin/questions/{ownId}", new { })).StatusCode);
+        Assert.Equal("question_not_found", await ErrorCodeAsync(await admin.PatchAsJsonAsync(
+            $"/api/admin/questions/{foreignId}", new { isActive = false }), HttpStatusCode.NotFound));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PatchAsJsonAsync(
+            $"/api/admin/professions/{other}", new { isActive = false })).StatusCode);
+        Assert.Equal(1, (await _factory.CreateClient().GetFromJsonAsync<JsonElement>("/api/professions")).GetArrayLength());
+        Assert.Equal("profession_not_found", await ErrorCodeAsync(await admin.PatchAsJsonAsync(
+            "/api/admin/professions/999999", new { isActive = false }), HttpStatusCode.NotFound));
     }
 
     [Fact]

@@ -68,8 +68,8 @@ Ardından uygulamanın yönetim bölümünden meslekleri ekle, kendi mesleğini 
 | POST | `/api/matches/{matchId}/submit` | Cevapları puanlar, haftalık toplamı günceller |
 | GET | `/api/leaderboard/weekly?page=1&pageSize=20` | Meslek içi haftalık sıralama ve kullanıcının sırası |
 | GET | `/api/leaderboard/champions?page=1&pageSize=20` | Mesleğin geçmiş birincileri |
-| GET, POST, PUT, DELETE | `/api/admin/questions` | Adminin kendi mesleğinin soruları; `/overview` zorluk başına soru sayısını verir |
-| GET, POST, PUT, DELETE | `/api/admin/professions` | Meslekler (süper admin) |
+| GET, POST, PUT, PATCH, DELETE | `/api/admin/questions` | Adminin kendi mesleğinin soruları; `/overview` zorluk başına soru sayısını verir, PATCH yalnızca `isActive` alanını değiştirir |
+| GET, POST, PUT, PATCH, DELETE | `/api/admin/professions` | Meslekler (süper admin); PATCH yalnızca `isActive` alanını değiştirir |
 | GET | `/api/admin/users?search=` | Kullanıcı arama (süper admin) |
 | PUT | `/api/admin/users/{id}/admin` | Admin yetkisi verir veya alır (süper admin) |
 
