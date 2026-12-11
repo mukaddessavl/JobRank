@@ -16,7 +16,7 @@ builder.Services.AddControllers().AddJsonOptions(json =>
     json.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApiWithJwt();
 
 var app = builder.Build();
 
@@ -26,6 +26,11 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
+    app.UseSwaggerUI(ui =>
+    {
+        ui.SwaggerEndpoint("/openapi/v1.json", "JobRank API");
+        ui.EnablePersistAuthorization();
+    });
 }
 else
 {

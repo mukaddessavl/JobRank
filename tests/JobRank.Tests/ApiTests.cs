@@ -107,6 +107,18 @@ public sealed class ApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Swagger_is_open_and_marks_only_protected_endpoints()
+    {
+        var client = _factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/swagger/index.html")).StatusCode);
+
+        var paths = (await client.GetFromJsonAsync<JsonElement>("/openapi/v1.json")).GetProperty("paths");
+        var start = paths.GetProperty("/api/matches/start").GetProperty("post");
+        Assert.True(start.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        Assert.False(paths.GetProperty("/api/auth/login").GetProperty("post").TryGetProperty("security", out _));
+    }
+
+    [Fact]
     public async Task Refresh_rotates_and_reuse_revokes_the_whole_chain()
     {
         var client = _factory.CreateClient();
