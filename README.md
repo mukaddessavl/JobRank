@@ -20,7 +20,7 @@ dotnet run --project src/JobRank.Api
 ```
 
 `database update` şemayı kurar ve soru tablosu boşsa 50 başlangıç sorusunu ekler. `TrustServerCertificate=True` sunucunun kimliğini doğrulamayı kapatır; yalnızca yerel veritabanında kullan.
-Swagger arayüzü: `http://localhost:5133/swagger` (yalnızca Development ortamında). Korumalı endpoint'ler için önce `register` veya `login` çağır, dönen `accessToken` değerini **Authorize** penceresine yapıştır. Örnek istekler: [JobRank.Api.http](src/JobRank.Api/JobRank.Api.http).
+Swagger arayüzü: `http://localhost:5133/swagger` (yalnızca Development ortamında). `register` veya `login` çağırınca token kendiliğinden tanınır ve korumalı endpoint'ler kullanılabilir. Örnek istekler: [JobRank.Api.http](src/JobRank.Api/JobRank.Api.http).
 
 Üretimde aynı adlar (`ConnectionStrings__Default`, `Jwt__SigningKey`) barındırma panelinde ortam değişkeni olarak tanımlanır. Gerçek ortam değişkenleri `.env` dosyasından önceliklidir.
 

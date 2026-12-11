@@ -21,7 +21,7 @@ public static class OpenApiSetup
                     Type = SecuritySchemeType.Http,
                     Scheme = "bearer",
                     BearerFormat = "JWT",
-                    Description = "Kayıt veya giriş yanıtındaki accessToken değerini yapıştır. Başına \"Bearer\" yazma."
+                    Description = "Swagger'da login veya register çağırınca kendiliğinden dolar. Elle girersen yalnızca accessToken değerini, tırnaksız ve \"Bearer\" olmadan yapıştır."
                 };
                 return Task.CompletedTask;
             });
@@ -41,5 +41,20 @@ public static class OpenApiSetup
 
                 return Task.CompletedTask;
             });
+        });
+
+    /// <summary>Giriş, kayıt veya yenileme başarılı olunca dönen access token'ı Swagger'a tanıtır; sayfa yenilense de korunur.</summary>
+    public static void UseSwaggerUiWithAutoLogin(this WebApplication app) =>
+        app.UseSwaggerUI(ui =>
+        {
+            ui.SwaggerEndpoint("/openapi/v1.json", "JobRank API");
+            ui.EnablePersistAuthorization();
+            ui.UseResponseInterceptor(
+                "(response) => { " +
+                "if (response.ok && /\\/api\\/auth\\/(login|register|refresh)$/.test(response.url)) { " +
+                "window.ui.authActions.authorizeWithPersistOption({ " +
+                BearerScheme + ": { name: '" + BearerScheme + "', schema: { type: 'http', scheme: 'bearer' }, " +
+                "value: JSON.parse(response.text).accessToken } }); " +
+                "} return response; }");
         });
 }

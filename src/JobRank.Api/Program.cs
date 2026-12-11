@@ -26,11 +26,7 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
-    app.UseSwaggerUI(ui =>
-    {
-        ui.SwaggerEndpoint("/openapi/v1.json", "JobRank API");
-        ui.EnablePersistAuthorization();
-    });
+    app.UseSwaggerUiWithAutoLogin();
 }
 else
 {
