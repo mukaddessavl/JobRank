@@ -22,6 +22,7 @@ class MemoryStore implements SessionStore {
 AuthSession tokens(int n) => AuthSession(
   userId: 'u',
   displayName: 'Ada',
+  profession: const Profession(id: 1, name: 'Yazılım'),
   accessToken: 'access$n',
   refreshToken: 'refresh$n',
 );
@@ -34,7 +35,8 @@ http.Response json(Object body, [int status = 200]) => http.Response.bytes(
 
 const showcase = {
   'weekStartDate': '2026-12-07',
-  'engineerOfTheWeek': null,
+  'leaderTitle': 'Haftanın Birincisi',
+  'leader': null,
   'me': {'rank': null, 'weeklyScore': 0, 'matchesPlayed': 0},
 };
 

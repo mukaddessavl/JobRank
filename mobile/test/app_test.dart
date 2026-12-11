@@ -6,6 +6,8 @@ import 'package:jobrank/main.dart';
 
 import 'api_client_test.dart' show MemoryStore, json, tokens;
 
+const profession = {'id': 1, 'name': 'Yazılım'};
+
 void main() {
   testWidgets('giriş, maç ve sonuç akışı', (tester) async {
     tester.view.physicalSize = const Size(1080, 2200);
@@ -20,10 +22,18 @@ void main() {
         switch (request.url.path) {
           case '/api/auth/login':
             return json(tokens(1).toJson());
+          case '/api/me':
+            return json({
+              'userId': 'u',
+              'displayName': 'Ada',
+              'role': 'Player',
+              'profession': profession,
+            });
           case '/api/home/showcase':
             return json({
               'weekStartDate': '2026-12-07',
-              'engineerOfTheWeek': {
+              'leaderTitle': 'Haftanın Yazılım Mühendisi',
+              'leader': {
                 'rank': 1, 'userId': 'x', 'displayName': 'Grace', //
                 'weeklyScore': 5200, 'matchesPlayed': 4,
               },
@@ -38,7 +48,7 @@ void main() {
               'remainingMatchesToday': 4,
               'questions': [
                 {
-                  'questionId': 7, 'order': 1, 'category': 'GitAndDevOps', 'difficulty': 'Easy', //
+                  'questionId': 7, 'order': 1, 'topic': 'Git', 'difficulty': 'Easy', //
                   'text': 'Hazırlık alanına alan komut?',
                   'options': ['git add', 'git push', 'git fetch', 'git clone'],
                 },

@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../admin/admin_entry.dart';
 import '../api/api_client.dart';
+import '../api/models.dart';
+import '../widgets/logout.dart';
 import 'champions_tab.dart';
 import 'home_tab.dart';
 import 'leaderboard_tab.dart';
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.api});
+  const HomeShell({super.key, required this.api, required this.session});
 
   final ApiClient api;
+  final AuthSession session;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -17,27 +21,13 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
-  Future<void> _confirmLogout() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Çıkış yapılsın mı?'),
-        content: const Text('Puanların hesabında kalır.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Çıkış yap')),
-        ],
-      ),
-    );
-    if (confirmed ?? false) await widget.api.logout();
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(const ['JobRank', 'Haftalık sıralama', 'Şampiyonlar'][_tab]),
       actions: [
-        IconButton(tooltip: 'Çıkış yap', icon: const Icon(Icons.logout), onPressed: _confirmLogout),
+        AdminButton(api: widget.api, role: widget.session.role),
+        LogoutButton(api: widget.api),
       ],
     ),
     // Sekme her açıldığında güncel veri yüklenir.

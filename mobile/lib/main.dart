@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api/api_client.dart';
+import 'api/models.dart';
 import 'api/session_store.dart';
 import 'config.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_shell.dart';
+import 'screens/profession_screen.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -25,7 +27,7 @@ class JobRankApp extends StatefulWidget {
 
 class _JobRankAppState extends State<JobRankApp> {
   final _navigator = GlobalKey<NavigatorState>();
-  late bool _signedIn = widget.api.session != null;
+  late AuthSession? _session = widget.api.session;
 
   @override
   void initState() {
@@ -40,9 +42,10 @@ class _JobRankAppState extends State<JobRankApp> {
   }
 
   void _onSessionChanged() {
-    final signedIn = widget.api.session != null;
-    if (signedIn == _signedIn) return; // Yalnızca token yenilendi.
-    setState(() => _signedIn = signedIn);
+    final previous = _session;
+    final session = widget.api.session;
+    setState(() => _session = session);
+    if ((previous == null) == (session == null)) return; // Token, rol veya meslek güncellendi.
     // Oturum maç gibi üstte açılmış bir ekrandayken düşerse giriş ekranı görünür olsun.
     _navigator.currentState?.popUntil((route) => route.isFirst);
   }
@@ -57,6 +60,10 @@ class _JobRankAppState extends State<JobRankApp> {
     locale: const Locale('tr'),
     supportedLocales: const [Locale('tr')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    home: _signedIn ? HomeShell(api: widget.api) : AuthScreen(api: widget.api),
+    home: switch (_session) {
+      null => AuthScreen(api: widget.api),
+      AuthSession(profession: null) => ProfessionScreen(api: widget.api),
+      final session => HomeShell(api: widget.api, session: session),
+    },
   );
 }

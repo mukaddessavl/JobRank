@@ -11,11 +11,13 @@ class PagedList<T> extends StatefulWidget {
     required this.fetch,
     required this.itemBuilder,
     required this.emptyText,
+    this.bottomPadding = 8,
   });
 
   final Future<Paged<T>> Function(int page) fetch;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final String emptyText;
+  final double bottomPadding;
 
   @override
   State<PagedList<T>> createState() => _PagedListState<T>();
@@ -73,7 +75,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: EdgeInsets.only(top: 8, bottom: widget.bottomPadding),
               itemCount: _items.length + (_hasMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index < _items.length) return widget.itemBuilder(context, _items[index]);

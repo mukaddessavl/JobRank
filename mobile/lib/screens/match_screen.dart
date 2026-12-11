@@ -171,7 +171,7 @@ class _MatchScreenState extends State<MatchScreen> {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                '${question.categoryLabel}, ${question.difficultyLabel.toLowerCase()}',
+                '${question.topic}, ${difficultyLabel(question.difficulty).toLowerCase()}',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

@@ -1,11 +1,46 @@
 typedef Json = Map<String, dynamic>;
 
+enum UserRole {
+  player,
+  admin,
+  superAdmin;
+
+  /// Bilinmeyen veya eski kayıtlarda eksik olan rol yetkisiz sayılır.
+  static UserRole parse(Object? value) => switch (value) {
+    'Admin' => admin,
+    'SuperAdmin' => superAdmin,
+    _ => player,
+  };
+
+  String get apiName => switch (this) {
+    player => 'Player',
+    admin => 'Admin',
+    superAdmin => 'SuperAdmin',
+  };
+}
+
+class Profession {
+  const Profession({required this.id, required this.name});
+
+  factory Profession.fromJson(Json json) =>
+      Profession(id: json['id'] as int, name: json['name'] as String);
+
+  static Profession? parse(Object? value) => value is Json ? Profession.fromJson(value) : null;
+
+  final int id;
+  final String name;
+
+  Json toJson() => {'id': id, 'name': name};
+}
+
 class AuthSession {
   const AuthSession({
     required this.userId,
     required this.displayName,
     required this.accessToken,
     required this.refreshToken,
+    this.role = UserRole.player,
+    this.profession,
   });
 
   factory AuthSession.fromJson(Json json) => AuthSession(
@@ -13,6 +48,8 @@ class AuthSession {
     displayName: json['displayName'] as String,
     accessToken: json['accessToken'] as String,
     refreshToken: json['refreshToken'] as String,
+    role: UserRole.parse(json['role']),
+    profession: Profession.parse(json['profession']),
   );
 
   final String userId;
@@ -20,13 +57,39 @@ class AuthSession {
   final String accessToken;
   final String refreshToken;
 
+  /// Yalnızca hangi ekranların görüneceğini belirler; yetkiyi her istekte sunucu denetler.
+  final UserRole role;
+
+  /// Meslek seçimi yapılmadıysa null.
+  final Profession? profession;
+
+  AuthSession withAccount(Json me) => AuthSession(
+    userId: userId,
+    displayName: me['displayName'] as String,
+    accessToken: accessToken,
+    refreshToken: refreshToken,
+    role: UserRole.parse(me['role']),
+    profession: Profession.parse(me['profession']),
+  );
+
   Json toJson() => {
     'userId': userId,
     'displayName': displayName,
     'accessToken': accessToken,
     'refreshToken': refreshToken,
+    'role': role.apiName,
+    'profession': profession?.toJson(),
   };
 }
+
+const difficulties = ['Easy', 'Medium', 'Hard'];
+
+String difficultyLabel(String difficulty) => switch (difficulty) {
+  'Easy' => 'Kolay',
+  'Medium' => 'Orta',
+  'Hard' => 'Zor',
+  _ => difficulty,
+};
 
 class LeaderboardEntry {
   const LeaderboardEntry({
@@ -68,11 +131,17 @@ class Standing {
 }
 
 class Showcase {
-  const Showcase({required this.weekStart, required this.leader, required this.me});
+  const Showcase({
+    required this.weekStart,
+    required this.leaderTitle,
+    required this.leader,
+    required this.me,
+  });
 
   factory Showcase.fromJson(Json json) => Showcase(
     weekStart: DateTime.parse(json['weekStartDate'] as String),
-    leader: switch (json['engineerOfTheWeek']) {
+    leaderTitle: json['leaderTitle'] as String,
+    leader: switch (json['leader']) {
       final Json leader => LeaderboardEntry.fromJson(leader),
       _ => null,
     },
@@ -80,6 +149,9 @@ class Showcase {
   );
 
   final DateTime weekStart;
+
+  /// Örneğin "Haftanın Yazılım Mühendisi".
+  final String leaderTitle;
   final LeaderboardEntry? leader;
   final Standing me;
 }
@@ -132,7 +204,7 @@ class WeeklyLeaderboard {
 class MatchQuestion {
   const MatchQuestion({
     required this.id,
-    required this.category,
+    required this.topic,
     required this.difficulty,
     required this.text,
     required this.options,
@@ -140,33 +212,17 @@ class MatchQuestion {
 
   factory MatchQuestion.fromJson(Json json) => MatchQuestion(
     id: json['questionId'] as int,
-    category: json['category'] as String,
+    topic: json['topic'] as String,
     difficulty: json['difficulty'] as String,
     text: json['text'] as String,
     options: (json['options'] as List).cast<String>(),
   );
 
   final int id;
-  final String category;
+  final String topic;
   final String difficulty;
   final String text;
   final List<String> options;
-
-  String get categoryLabel => switch (category) {
-    'AlgorithmsAndDataStructures' => 'Algoritma ve Veri Yapıları',
-    'DatabasesAndSql' => 'Veritabanı ve SQL',
-    'WebAndApiArchitecture' => 'Web ve API Mimarisi',
-    'GitAndDevOps' => 'Git ve DevOps',
-    'CleanCodeAndDebugging' => 'Clean Code ve Hata Ayıklama',
-    _ => category,
-  };
-
-  String get difficultyLabel => switch (difficulty) {
-    'Easy' => 'Kolay',
-    'Medium' => 'Orta',
-    'Hard' => 'Zor',
-    _ => difficulty,
-  };
 }
 
 class StartedMatch {

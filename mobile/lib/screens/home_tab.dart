@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
@@ -29,6 +31,7 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _load() async {
     if (_error != null) setState(() => _error = null);
+    unawaited(_refreshAccount());
     try {
       final showcase = await widget.api.showcase();
       if (mounted) setState(() => _showcase = showcase);
@@ -36,6 +39,15 @@ class _HomeTabState extends State<HomeTab> {
       if (!mounted) return;
       // Eldeki veri ekranda kalsın; yalnızca ilk yüklemede tam sayfa hata göster.
       _showcase == null ? setState(() => _error = e) : showError(context, e);
+    }
+  }
+
+  /// Yeni verilen admin yetkisi yeniden giriş yapmadan görünsün. Hatasını ana istek gösterir.
+  Future<void> _refreshAccount() async {
+    try {
+      await widget.api.refreshAccount();
+    } on ApiException {
+      return;
     }
   }
 
@@ -74,6 +86,11 @@ class _HomeTabState extends State<HomeTab> {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
+                  widget.api.session?.profession?.name ?? '',
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
                   formatWeek(showcase.weekStart),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -81,6 +98,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 const SizedBox(height: 12),
                 _LeaderCard(
+                  title: showcase.leaderTitle,
                   leader: showcase.leader,
                   isMe: showcase.leader?.userId == widget.api.session?.userId,
                 ),
@@ -108,8 +126,9 @@ class _HomeTabState extends State<HomeTab> {
 }
 
 class _LeaderCard extends StatelessWidget {
-  const _LeaderCard({required this.leader, required this.isMe});
+  const _LeaderCard({required this.title, required this.leader, required this.isMe});
 
+  final String title;
   final LeaderboardEntry? leader;
   final bool isMe;
 
@@ -127,13 +146,13 @@ class _LeaderCard extends StatelessWidget {
       ),
       child: leader == null
           ? Text(
-              'Haftanın Yazılım Mühendisi henüz belli değil. İlk puanı alan öne geçer.',
+              '$title henüz belli değil. İlk puanı alan öne geçer.',
               style: theme.textTheme.titleMedium,
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Haftanın Yazılım Mühendisi', style: text.titleSmall),
+                Text(title, style: text.titleSmall),
                 const SizedBox(height: 12),
                 Text(
                   leader!.displayName,

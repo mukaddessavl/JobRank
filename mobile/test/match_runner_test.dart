@@ -16,7 +16,7 @@ void main() {
         remainingMatchesToday: 4,
         questions: [
           for (var i = 1; i <= 10; i++)
-            MatchQuestion(id: i, category: '', difficulty: '', text: '', options: const ['a', 'b']),
+            MatchQuestion(id: i, topic: '', difficulty: '', text: '', options: const ['a', 'b']),
         ],
       ),
       clock: () => now,

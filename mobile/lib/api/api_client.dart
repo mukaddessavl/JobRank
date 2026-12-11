@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../admin/admin_models.dart';
 import 'models.dart';
 import 'session_store.dart';
 
@@ -53,10 +54,33 @@ class ApiClient extends ChangeNotifier {
   Future<void> login(String email, String password) =>
       _authenticate('/api/auth/login', {'email': email, 'password': password});
 
-  Future<void> register(String email, String displayName, String password) => _authenticate(
-    '/api/auth/register',
-    {'email': email, 'displayName': displayName, 'password': password},
+  /// Hiç meslek tanımlı değilse [professionId] null gönderilir, seçim sonra yapılır.
+  Future<void> register(String email, String displayName, String password, int? professionId) =>
+      _authenticate('/api/auth/register', {
+        'email': email,
+        'displayName': displayName,
+        'password': password,
+        'professionId': professionId,
+      });
+
+  Future<List<Profession>> professions() async => [
+    for (final item in _list(await _request('GET', '/api/professions'))) Profession.fromJson(item),
+  ];
+
+  Future<void> chooseProfession(int professionId) async => _applyAccount(
+    _json(await _authorized('PUT', '/api/me/profession', body: {'professionId': professionId})),
   );
+
+  /// Rol ve meslek sunucuda değişmiş olabilir; oturumdaki kopyayı tazeler.
+  Future<void> refreshAccount() async => _applyAccount(_json(await _authorized('GET', '/api/me')));
+
+  Future<void> _applyAccount(Json me) async {
+    final current = _session;
+    // İstek sürerken çıkış yapılmış veya başka hesaba geçilmiş olabilir.
+    if (current != null && current.userId == me['userId']) {
+      await _setSession(current.withAccount(me));
+    }
+  }
 
   Future<void> logout() async {
     final token = _session?.refreshToken;
@@ -104,6 +128,67 @@ class ApiClient extends ChangeNotifier {
           ),
         ),
       );
+
+  Future<List<AdminProfession>> adminProfessions() async => [
+    for (final item in _list(await _authorized('GET', '/api/admin/professions')))
+      AdminProfession.fromJson(item),
+  ];
+
+  Future<void> saveProfession({
+    int? id,
+    required String name,
+    required String leaderTitle,
+    required bool isActive,
+  }) => _authorized(
+    id == null ? 'POST' : 'PUT',
+    id == null ? '/api/admin/professions' : '/api/admin/professions/$id',
+    body: {'name': name, 'leaderTitle': leaderTitle, 'isActive': isActive},
+  );
+
+  Future<void> deleteProfession(int id) => _authorized('DELETE', '/api/admin/professions/$id');
+
+  Future<QuestionOverview> questionOverview() async =>
+      QuestionOverview.fromJson(_json(await _authorized('GET', '/api/admin/questions/overview')));
+
+  Future<Paged<AdminQuestion>> adminQuestions(
+    int page, {
+    String? difficulty,
+    String search = '',
+  }) async {
+    final query = Uri(
+      queryParameters: {
+        'page': '$page',
+        'pageSize': '20',
+        'difficulty': ?difficulty,
+        if (search.isNotEmpty) 'search': search,
+      },
+    ).query;
+    return Paged.fromJson(
+      _json(await _authorized('GET', '/api/admin/questions?$query')),
+      AdminQuestion.fromJson,
+    );
+  }
+
+  Future<void> saveQuestion(AdminQuestion question) => _authorized(
+    question.id == null ? 'POST' : 'PUT',
+    question.id == null ? '/api/admin/questions' : '/api/admin/questions/${question.id}',
+    body: question.toJson(),
+  );
+
+  Future<void> deleteQuestion(int id) => _authorized('DELETE', '/api/admin/questions/$id');
+
+  Future<Paged<AdminUser>> adminUsers(int page, {String search = ''}) async {
+    final query = Uri(
+      queryParameters: {'page': '$page', 'pageSize': '20', if (search.isNotEmpty) 'search': search},
+    ).query;
+    return Paged.fromJson(
+      _json(await _authorized('GET', '/api/admin/users?$query')),
+      AdminUser.fromJson,
+    );
+  }
+
+  Future<void> setAdmin(String userId, {required bool isAdmin}) =>
+      _authorized('PUT', '/api/admin/users/$userId/admin', body: {'isAdmin': isAdmin});
 
   Future<void> _authenticate(String path, Json body) async =>
       _setSession(AuthSession.fromJson(_json(await _request('POST', path, body: body))));
@@ -163,6 +248,9 @@ class ApiClient extends ChangeNotifier {
   }
 
   static Json _json(http.Response response) => jsonDecode(utf8.decode(response.bodyBytes)) as Json;
+
+  static List<Json> _list(http.Response response) =>
+      (jsonDecode(utf8.decode(response.bodyBytes)) as List).cast<Json>();
 
   static ApiException _error(http.Response response) {
     final status = response.statusCode;
