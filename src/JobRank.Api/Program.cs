@@ -3,6 +3,8 @@ using JobRank.Api.Setup;
 using JobRank.Application;
 using JobRank.Infrastructure;
 
+DotEnv.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();

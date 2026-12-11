@@ -1,3 +1,4 @@
+using JobRank.Api.Setup;
 using JobRank.Application.Common;
 using JobRank.Application.Matches;
 using JobRank.Domain.Enums;
@@ -77,4 +78,9 @@ public class RuleTests
         var calendar = new GameCalendar(new FakeTimeProvider(DateTimeOffset.Parse(utc)), Options.Create(new GameOptions()));
         Assert.Equal(DateOnly.Parse(expected), calendar.CurrentWeekStart);
     }
+
+    [Fact]
+    public void Dotenv_keeps_connection_strings_intact() => Assert.Equal(
+        [("A", "Server=x;Password='p;=#1';Encrypt=True"), ("B", "tırnaklı"), ("C", "")],
+        DotEnv.Parse(["# yorum", "", "A=Server=x;Password='p;=#1';Encrypt=True", " B = \"tırnaklı\" ", "C=", "gecersiz"]));
 }

@@ -5,20 +5,24 @@ Yazılım geliştirme bilgi yarışmasının backend'i: 10 soruluk turlar, hafta
 
 ## Kurulum
 
-Bağlantı dizesi ve imza anahtarı depoya yazılmaz, user-secrets'ta tutulur. Komutları depo kökünde çalıştır.
+Bağlantı dizesi ve imza anahtarı depoya yazılmaz. Depo kökündeki `.env` dosyasından okunur; bu dosya Git'e girmez.
+
+```bash
+cp .env.example .env
+```
+
+`.env` içindeki değerleri doldur (`Jwt__SigningKey` için: `openssl rand -base64 48`), ardından:
 
 ```bash
 dotnet tool restore
-dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)" --project src/JobRank.Api
-dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost,1433;Database=JobRank;User Id=...;Password=...;TrustServerCertificate=True" --project src/JobRank.Api
 dotnet ef database update -p src/JobRank.Infrastructure -s src/JobRank.Api
 dotnet run --project src/JobRank.Api
 ```
 
-`database update` şemayı kurar ve soru tablosu boşsa 50 başlangıç sorusunu ekler. `TrustServerCertificate=True` yalnızca yerel geliştirme içindir.
+`database update` şemayı kurar ve soru tablosu boşsa 50 başlangıç sorusunu ekler. `TrustServerCertificate=True` sunucunun kimliğini doğrulamayı kapatır; yalnızca yerel veritabanında kullan.
 OpenAPI belgesi: `http://localhost:5133/openapi/v1.json`. Örnek istekler: [JobRank.Api.http](src/JobRank.Api/JobRank.Api.http).
 
-Üretimde aynı ayarlar `ConnectionStrings__Default` ve `Jwt__SigningKey` ortam değişkenleriyle verilir.
+Üretimde aynı adlar (`ConnectionStrings__Default`, `Jwt__SigningKey`) barındırma panelinde ortam değişkeni olarak tanımlanır. Gerçek ortam değişkenleri `.env` dosyasından önceliklidir.
 
 ## Projeler
 
