@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/JobRank.Api/JobRank.Api.csproj" />
+    <Project Path="src/JobRank.Application/JobRank.Application.csproj" />
+    <Project Path="src/JobRank.Domain/JobRank.Domain.csproj" />
+    <Project Path="src/JobRank.Infrastructure/JobRank.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JobRank.Tests/JobRank.Tests.csproj" />
+  </Folder>
+</Solution>
