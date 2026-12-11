@@ -146,6 +146,7 @@ class _AuthScreenState extends State<AuthScreen> {
             SliverToBoxAdapter(
               child: SafeArea(
                 top: false,
+                bottom: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
                   child: Center(
@@ -254,6 +255,26 @@ class _AuthScreenState extends State<AuthScreen> {
                             ],
                           ),
                         ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Form kısaysa ekranın altına oturur, uzunsa formun ardından gelir.
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: SafeArea(
+                top: false,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                    child: Text(
+                      'Powered by Shepidi Tech',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
