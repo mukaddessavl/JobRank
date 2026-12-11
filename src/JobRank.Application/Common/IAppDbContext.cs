@@ -9,6 +9,7 @@ public interface IAppDbContext
 {
     DbSet<User> Users { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<Profession> Professions { get; }
     DbSet<Question> Questions { get; }
     DbSet<MatchSession> MatchSessions { get; }
     DbSet<MatchQuestion> MatchQuestions { get; }

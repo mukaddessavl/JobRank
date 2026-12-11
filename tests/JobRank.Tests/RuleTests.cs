@@ -1,8 +1,8 @@
 using JobRank.Api.Setup;
 using JobRank.Application.Common;
 using JobRank.Application.Matches;
+using JobRank.Domain.Entities;
 using JobRank.Domain.Enums;
-using JobRank.Infrastructure.Persistence.Seed;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
@@ -30,10 +30,10 @@ public class RuleTests
     }
 
     [Fact]
-    public void Picks_4_easy_4_medium_2_hard_balanced_by_category_and_avoids_recent()
+    public void Picks_4_easy_4_medium_2_hard_balanced_by_topic_and_avoids_recent()
     {
-        var bank = QuestionSeeder.Load()
-            .Select((q, i) => new QuestionCandidate(i + 1, q.Category, q.Difficulty)).ToDictionary(q => q.Id);
+        var bank = TestQuestions.Load(new Profession { Name = "x", LeaderTitle = "x" })
+            .Select((q, i) => new QuestionCandidate(i + 1, q.Topic, q.Difficulty)).ToDictionary(q => q.Id);
         var seen = new Dictionary<int, int>();
 
         for (var round = 0; round < 3; round++)
@@ -47,7 +47,7 @@ public class RuleTests
             Assert.DoesNotContain(picked, seen.ContainsKey);
             if (round == 0)
             {
-                Assert.All(picked.GroupBy(id => bank[id].Category), g => Assert.Equal(2, g.Count()));
+                Assert.All(picked.GroupBy(id => bank[id].Topic), g => Assert.Equal(2, g.Count()));
             }
 
             foreach (var id in picked)
@@ -60,7 +60,7 @@ public class RuleTests
     [Fact]
     public void Reuses_oldest_seen_questions_when_pool_is_exhausted()
     {
-        var bank = Enumerable.Range(1, 12).Select(i => new QuestionCandidate(i, QuestionCategory.GitAndDevOps,
+        var bank = Enumerable.Range(1, 12).Select(i => new QuestionCandidate(i, "Git",
             i <= 4 ? Difficulty.Easy : i <= 8 ? Difficulty.Medium : Difficulty.Hard)).ToList();
         var seen = new Dictionary<int, int> { [9] = 0, [10] = 2, [11] = 1, [12] = 0 };
         Assert.Equal([10, 11], QuestionSelector.Pick(bank, seen, new Random(1)).TakeLast(2));

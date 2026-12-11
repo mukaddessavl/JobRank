@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace JobRank.Application.Common;
 
-public sealed class PageQuery
+public class PageQuery
 {
     [Range(1, 1_000_000)]
     public int Page { get; set; } = 1;

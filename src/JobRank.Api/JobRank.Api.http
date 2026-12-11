@@ -3,7 +3,7 @@
 POST {{host}}/api/auth/register
 Content-Type: application/json
 
-{ "email": "ada@example.test", "displayName": "Ada", "password": "Parola123" }
+{ "email": "ada@example.test", "displayName": "Ada", "password": "Parola123", "professionId": 1 }
 
 ###
 @token = buraya-access-token

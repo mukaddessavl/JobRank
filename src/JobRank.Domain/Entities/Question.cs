@@ -5,7 +5,12 @@ namespace JobRank.Domain.Entities;
 public class Question
 {
     public int Id { get; set; }
-    public QuestionCategory Category { get; set; }
+    public int ProfessionId { get; set; }
+    public Profession Profession { get; set; } = null!;
+
+    /// <summary>Adminin serbestçe yazdığı konu. Bir maçtaki sorular konulara dengeli dağıtılır.</summary>
+    public required string Topic { get; set; }
+
     public Difficulty Difficulty { get; set; }
     public required string Text { get; set; }
     public required string OptionA { get; set; }

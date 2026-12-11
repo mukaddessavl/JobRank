@@ -1,9 +1,9 @@
 using JobRank.Application.Common;
 using JobRank.Application.Leaderboards;
 using JobRank.Application.Matches;
+using JobRank.Application.Professions;
 using JobRank.Domain.Entities;
 using JobRank.Infrastructure.Persistence;
-using JobRank.Infrastructure.Persistence.Seed;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,6 +21,25 @@ public sealed class TestDatabase : IDisposable
     {
         using var db = CreateContext();
         db.Database.EnsureCreated();
+        DefaultProfessionId = AddProfession(db, "Yazılım Geliştirici");
+    }
+
+    /// <summary>50 hazır soruyla oynanabilir meslek.</summary>
+    public int DefaultProfessionId { get; }
+
+    public int AddProfession(string name)
+    {
+        using var db = CreateContext();
+        return AddProfession(db, name);
+    }
+
+    private static int AddProfession(AppDbContext db, string name)
+    {
+        var profession = new Profession { Name = name, LeaderTitle = $"Haftanın Birincisi: {name}" };
+        db.Professions.Add(profession);
+        db.Questions.AddRange(TestQuestions.Load(profession));
+        db.SaveChanges();
+        return profession.Id;
     }
 
     public string ConnectionString => $"Data Source={_path}";
@@ -32,7 +51,6 @@ public sealed class TestDatabase : IDisposable
 
     public AppDbContext CreateContext() => new((DbContextOptions<AppDbContext>)new DbContextOptionsBuilder<AppDbContext>()
         .UseSqlite(ConnectionString)
-        .UseQuestionSeeding()
         .Options);
 
     public GameCalendar Calendar => new(Time, Microsoft.Extensions.Options.Options.Create(Options));
@@ -41,18 +59,20 @@ public sealed class TestDatabase : IDisposable
     {
         var options = Microsoft.Extensions.Options.Options.Create(Options);
         return new MatchService(db, new QuestionSelector(db, options), new ScoreCalculator(),
-            new LeaderboardService(db, Calendar), Calendar, options);
+            CreateLeaderboard(db), new ProfessionService(db), Calendar, options);
     }
+
+    public LeaderboardService CreateLeaderboard(AppDbContext db) => new(db, new ProfessionService(db), Calendar);
 
     public WeeklyChampionArchiver CreateArchiver(AppDbContext db) => new(
         db, Calendar, Microsoft.Extensions.Options.Options.Create(Options),
         NullLogger<WeeklyChampionArchiver>.Instance);
 
-    public async Task<Guid> AddUserAsync(string name = "Test")
+    public async Task<Guid> AddUserAsync(string name = "Test", int? professionId = null)
     {
         await using var db = CreateContext();
         var id = Guid.CreateVersion7();
-        db.Users.Add(new User { Id = id, UserName = $"{id}@x.test", NormalizedUserName = id.ToString(), DisplayName = name });
+        db.Users.Add(new User { Id = id, UserName = $"{id}@x.test", NormalizedUserName = id.ToString(), DisplayName = name, ProfessionId = professionId ?? DefaultProfessionId });
         await db.SaveChangesAsync();
         return id;
     }

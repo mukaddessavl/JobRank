@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using JobRank.Api.Setup;
 using JobRank.Application;
+using JobRank.Application.Admin;
 using JobRank.Infrastructure;
 
 DotEnv.Load();
@@ -19,6 +20,19 @@ builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddOpenApiWithJwt();
 
 var app = builder.Build();
+
+// dotnet run --project src/JobRank.Api -- super-admin ornek@eposta.com
+if (args is ["super-admin", var email])
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var promoted = await scope.ServiceProvider.GetRequiredService<IUserAdminService>()
+        .PromoteToSuperAdminAsync(email, CancellationToken.None);
+    Console.WriteLine(promoted
+        ? $"{email} artık süper admin."
+        : $"{email} adresiyle kayıtlı hesap bulunamadı. Önce uygulamadan kayıt ol.");
+    Environment.ExitCode = promoted ? 0 : 1;
+    return;
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

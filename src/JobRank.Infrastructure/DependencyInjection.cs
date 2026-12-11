@@ -4,7 +4,6 @@ using JobRank.Domain.Entities;
 using JobRank.Infrastructure.Auth;
 using JobRank.Infrastructure.BackgroundJobs;
 using JobRank.Infrastructure.Persistence;
-using JobRank.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,8 +22,7 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(db => db
             .UseSqlServer(configuration.GetConnectionString("Default") is { Length: > 0 } connection
                 ? connection
-                : throw new InvalidOperationException("ConnectionStrings:Default ayarlanmamış. Kurulum için README.md'ye bak."))
-            .UseQuestionSeeding());
+                : throw new InvalidOperationException("ConnectionStrings:Default ayarlanmamış. Kurulum için README.md'ye bak.")));
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 
         services

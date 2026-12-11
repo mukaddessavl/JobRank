@@ -7,7 +7,7 @@ namespace JobRank.Application.Matches;
 public sealed record MatchQuestionDto(
     int QuestionId,
     int Order,
-    QuestionCategory Category,
+    string Topic,
     Difficulty Difficulty,
     string Text,
     IReadOnlyList<string> Options);

@@ -6,21 +6,21 @@ using Microsoft.Extensions.Options;
 
 namespace JobRank.Application.Matches;
 
-public sealed record QuestionCandidate(int Id, QuestionCategory Category, Difficulty Difficulty);
+public sealed record QuestionCandidate(int Id, string Topic, Difficulty Difficulty);
 
 public interface IQuestionSelector
 {
     /// <summary>Bir tur için soru kimliklerini sorulacakları sırayla döndürür.</summary>
-    Task<IReadOnlyList<int>> SelectAsync(Guid userId, CancellationToken ct);
+    Task<IReadOnlyList<int>> SelectAsync(Guid userId, int professionId, CancellationToken ct);
 }
 
 public sealed class QuestionSelector(IAppDbContext db, IOptions<GameOptions> options) : IQuestionSelector
 {
-    public async Task<IReadOnlyList<int>> SelectAsync(Guid userId, CancellationToken ct)
+    public async Task<IReadOnlyList<int>> SelectAsync(Guid userId, int professionId, CancellationToken ct)
     {
         var candidates = await db.Questions
-            .Where(q => q.IsActive)
-            .Select(q => new QuestionCandidate(q.Id, q.Category, q.Difficulty))
+            .Where(q => q.ProfessionId == professionId && q.IsActive)
+            .Select(q => new QuestionCandidate(q.Id, q.Topic, q.Difficulty))
             .ToListAsync(ct);
 
         return Pick(candidates, await GetRecentlySeenAsync(userId, ct), Random.Shared);
@@ -28,7 +28,7 @@ public sealed class QuestionSelector(IAppDbContext db, IOptions<GameOptions> opt
 
     /// <summary>
     /// Öncelik sırası: son turlarda görülmemiş olmak, en eskide görülmüş olmak, turda az temsil edilen
-    /// kategoriden gelmek, rastgelelik. Havuz yetmezse görülmüş sorular tekrar kullanılır.
+    /// konudan gelmek, rastgelelik. Havuz yetmezse görülmüş sorular tekrar kullanılır.
     /// </summary>
     /// <param name="matchesAgo">Soru kimliği -> kaç maç önce görüldüğü (0 = son maç).</param>
     public static IReadOnlyList<int> Pick(
@@ -37,7 +37,7 @@ public sealed class QuestionSelector(IAppDbContext db, IOptions<GameOptions> opt
         Random random)
     {
         var picked = new List<int>(MatchRules.QuestionsPerMatch);
-        var categoryCounts = new Dictionary<QuestionCategory, int>();
+        var topicCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var (difficulty, count) in MatchRules.Distribution)
         {
@@ -45,7 +45,7 @@ public sealed class QuestionSelector(IAppDbContext db, IOptions<GameOptions> opt
             if (pool.Length < count)
             {
                 throw new AppException(ErrorKind.Unavailable, "insufficient_questions",
-                    "Soru havuzu şu anda yeni bir tur için yeterli değil.");
+                    "Mesleğin için sorular hazırlanıyor. Yeterli soru eklenince oynayabilirsin.");
             }
 
             random.Shuffle(pool);
@@ -56,11 +56,11 @@ public sealed class QuestionSelector(IAppDbContext db, IOptions<GameOptions> opt
                 // MinBy eşitlikte ilk elemanı verir; karıştırılmış havuzda bu rastgele seçim demektir.
                 var next = remaining.MinBy(c => (
                     Recency: matchesAgo.TryGetValue(c.Id, out var ago) ? -ago : int.MinValue,
-                    Category: categoryCounts.GetValueOrDefault(c.Category)))!;
+                    Topic: topicCounts.GetValueOrDefault(c.Topic)))!;
 
                 remaining.Remove(next);
                 picked.Add(next.Id);
-                categoryCounts[next.Category] = categoryCounts.GetValueOrDefault(next.Category) + 1;
+                topicCounts[next.Topic] = topicCounts.GetValueOrDefault(next.Topic) + 1;
             }
         }
 

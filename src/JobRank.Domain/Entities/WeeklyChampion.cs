@@ -4,8 +4,11 @@ public class WeeklyChampion
 {
     public int Id { get; set; }
 
-    /// <summary>Benzersizdir: her haftanın tek şampiyonu olur.</summary>
+    /// <summary>(WeekStartDate, ProfessionId) benzersizdir: her hafta her mesleğin tek şampiyonu olur.</summary>
     public DateOnly WeekStartDate { get; set; }
+
+    public int ProfessionId { get; set; }
+    public Profession Profession { get; set; } = null!;
 
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;

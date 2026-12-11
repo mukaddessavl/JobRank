@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using JobRank.Application.Auth;
 using JobRank.Infrastructure.Persistence;
-using JobRank.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -15,8 +15,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace JobRank.Tests;
 
-public sealed class ApiTests : IDisposable
+public sealed partial class ApiTests : IDisposable
 {
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     private readonly TestDatabase _test = new();
     private readonly WebApplicationFactory<Program> _factory;
 
@@ -31,7 +36,7 @@ public sealed class ApiTests : IDisposable
             {
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
                 services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-                services.AddDbContext<AppDbContext>(o => o.UseSqlite(_test.ConnectionString).UseQuestionSeeding());
+                services.AddDbContext<AppDbContext>(o => o.UseSqlite(_test.ConnectionString));
             });
         });
     }
@@ -47,6 +52,10 @@ public sealed class ApiTests : IDisposable
     [InlineData("POST", "/api/matches/start")]
     [InlineData("GET", "/api/leaderboard/weekly")]
     [InlineData("GET", "/api/leaderboard/champions")]
+    [InlineData("GET", "/api/me")]
+    [InlineData("GET", "/api/admin/questions")]
+    [InlineData("GET", "/api/admin/professions")]
+    [InlineData("GET", "/api/admin/users")]
     public async Task Endpoints_require_a_token(string method, string url)
     {
         var response = await _factory.CreateClient().SendAsync(new HttpRequestMessage(new HttpMethod(method), url));
@@ -61,7 +70,7 @@ public sealed class ApiTests : IDisposable
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
 
         var empty = await client.GetFromJsonAsync<JsonElement>("/api/home/showcase");
-        Assert.Equal(JsonValueKind.Null, empty.GetProperty("engineerOfTheWeek").ValueKind);
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("leader").ValueKind);
 
         var startResponse = await client.PostAsync("/api/matches/start", null);
         var startBody = await startResponse.Content.ReadAsStringAsync();
@@ -124,7 +133,7 @@ public sealed class ApiTests : IDisposable
         var client = _factory.CreateClient();
         var first = await RegisterAsync(client);
         var second = await (await client.PostAsJsonAsync("/api/auth/refresh", new { first.RefreshToken }))
-            .EnsureSuccessStatusCode().Content.ReadFromJsonAsync<AuthResponse>();
+            .EnsureSuccessStatusCode().Content.ReadFromJsonAsync<AuthResponse>(Json);
 
         Assert.Equal("invalid_refresh_token", await ErrorCodeAsync(
             await client.PostAsJsonAsync("/api/auth/refresh", new { first.RefreshToken }), HttpStatusCode.Unauthorized));
@@ -138,7 +147,7 @@ public sealed class ApiTests : IDisposable
         var client = _factory.CreateClient();
         var auth = await RegisterAsync(client);
         Assert.Equal("email_taken", await ErrorCodeAsync(await client.PostAsJsonAsync("/api/auth/register",
-            new { email = "ADA@example.test", displayName = "Ada2", password = "Parola123" }), HttpStatusCode.Conflict));
+            new { email = "ADA@example.test", displayName = "Ada2", password = "Parola123", professionId = _test.DefaultProfessionId }), HttpStatusCode.Conflict));
         Assert.Equal("invalid_credentials", await ErrorCodeAsync(await client.PostAsJsonAsync("/api/auth/login",
             new { email = "ada@example.test", password = "yanlis" }), HttpStatusCode.Unauthorized));
         (await client.PostAsJsonAsync("/api/auth/login",
@@ -163,12 +172,12 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.TooManyRequests, last);
     }
 
-    private static async Task<AuthResponse> RegisterAsync(HttpClient client)
+    private async Task<AuthResponse> RegisterAsync(HttpClient client)
     {
         var response = await client.PostAsJsonAsync("/api/auth/register",
-            new { email = "ada@example.test", displayName = "Ada", password = "Parola123" });
+            new { email = "ada@example.test", displayName = "Ada", password = "Parola123", professionId = _test.DefaultProfessionId });
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-        return (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
+        return (await response.Content.ReadFromJsonAsync<AuthResponse>(Json))!;
     }
 
     private static async Task<string?> ErrorCodeAsync(HttpResponseMessage response, HttpStatusCode expected)

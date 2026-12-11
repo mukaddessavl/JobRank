@@ -7,6 +7,10 @@ public class WeeklyLeaderboard
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;
 
+    /// <summary>Sıralama meslek içinde yapılır. Meslek değiştirilemediği için kullanıcıdan kopyalanması güvenlidir.</summary>
+    public int ProfessionId { get; set; }
+    public Profession Profession { get; set; } = null!;
+
     /// <summary>Haftanın Pazartesi günü (Europe/Istanbul).</summary>
     public DateOnly WeekStartDate { get; set; }
 

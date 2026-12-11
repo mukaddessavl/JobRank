@@ -11,6 +11,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityUserContext<User, Guid>(options), IAppDbContext
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Profession> Professions => Set<Profession>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<MatchSession> MatchSessions => Set<MatchSession>();
     public DbSet<MatchQuestion> MatchQuestions => Set<MatchQuestion>();
@@ -28,6 +29,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             user.ToTable("Users");
             user.Property(u => u.DisplayName).HasMaxLength(40);
+            user.HasOne(u => u.Profession).WithMany()
+                .HasForeignKey(u => u.ProfessionId).OnDelete(DeleteBehavior.Restrict);
         });
         builder.Entity<IdentityUserClaim<Guid>>().ToTable("UserClaims");
         builder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogins");

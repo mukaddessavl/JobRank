@@ -15,5 +15,5 @@ public sealed class LeaderboardController(ILeaderboardService leaderboard) : Con
 
     [HttpGet("champions")]
     public Task<PagedResult<ChampionDto>> GetChampions([FromQuery] PageQuery page, CancellationToken ct) =>
-        leaderboard.GetChampionsAsync(page, ct);
+        leaderboard.GetChampionsAsync(User.GetUserId(), page, ct);
 }

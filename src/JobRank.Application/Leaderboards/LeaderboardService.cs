@@ -1,4 +1,5 @@
 using JobRank.Application.Common;
+using JobRank.Application.Professions;
 using JobRank.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,17 +8,18 @@ namespace JobRank.Application.Leaderboards;
 public interface ILeaderboardService
 {
     /// <summary>Maç puanını haftalık toplama ekler. Çağıranın transaction'ı içinde çalışır.</summary>
-    Task AddMatchScoreAsync(Guid userId, DateOnly week, int score, DateTime now, CancellationToken ct);
+    Task AddMatchScoreAsync(Guid userId, int professionId, DateOnly week, int score, DateTime now, CancellationToken ct);
 
-    Task<StandingDto> GetStandingAsync(Guid userId, DateOnly week, CancellationToken ct);
-    Task<LeaderboardEntryDto?> GetLeaderAsync(DateOnly week, CancellationToken ct);
+    Task<StandingDto> GetStandingAsync(Guid userId, int professionId, DateOnly week, CancellationToken ct);
+    Task<LeaderboardEntryDto?> GetLeaderAsync(int professionId, DateOnly week, CancellationToken ct);
     Task<WeeklyLeaderboardResponse> GetWeeklyAsync(Guid userId, PageQuery page, CancellationToken ct);
-    Task<PagedResult<ChampionDto>> GetChampionsAsync(PageQuery page, CancellationToken ct);
+    Task<PagedResult<ChampionDto>> GetChampionsAsync(Guid userId, PageQuery page, CancellationToken ct);
 }
 
-public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) : ILeaderboardService
+public sealed class LeaderboardService(
+    IAppDbContext db, IProfessionService professions, GameCalendar calendar) : ILeaderboardService
 {
-    public async Task AddMatchScoreAsync(Guid userId, DateOnly week, int score, DateTime now, CancellationToken ct)
+    public async Task AddMatchScoreAsync(Guid userId, int professionId, DateOnly week, int score, DateTime now, CancellationToken ct)
     {
         // Toplama veritabanında yapılır; oku-değiştir-yaz kaynaklı kayıp güncelleme olmaz.
         var updated = await db.WeeklyLeaderboards
@@ -35,6 +37,7 @@ public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) 
         db.WeeklyLeaderboards.Add(new WeeklyLeaderboard
         {
             UserId = userId,
+            ProfessionId = professionId,
             WeekStartDate = week,
             WeeklyScore = score,
             MatchesPlayed = 1,
@@ -43,7 +46,7 @@ public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) 
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<StandingDto> GetStandingAsync(Guid userId, DateOnly week, CancellationToken ct)
+    public async Task<StandingDto> GetStandingAsync(Guid userId, int professionId, DateOnly week, CancellationToken ct)
     {
         var mine = await db.WeeklyLeaderboards
             .AsNoTracking()
@@ -54,9 +57,9 @@ public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) 
             return new StandingDto(null, 0, 0);
         }
 
-        // Koşul, Ranked() sıralamasının birebir karşılığıdır.
+        // Koşul, InRankOrder() sıralamasının birebir karşılığıdır.
         var ahead = await db.WeeklyLeaderboards.CountAsync(l =>
-            l.WeekStartDate == week &&
+            l.WeekStartDate == week && l.ProfessionId == professionId &&
             (l.WeeklyScore > mine.WeeklyScore ||
              (l.WeeklyScore == mine.WeeklyScore &&
               (l.ScoreReachedAtUtc < mine.ScoreReachedAtUtc ||
@@ -65,8 +68,8 @@ public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) 
         return new StandingDto(ahead + 1, mine.WeeklyScore, mine.MatchesPlayed);
     }
 
-    public async Task<LeaderboardEntryDto?> GetLeaderAsync(DateOnly week, CancellationToken ct) =>
-        await Ranked(week)
+    public async Task<LeaderboardEntryDto?> GetLeaderAsync(int professionId, DateOnly week, CancellationToken ct) =>
+        await Ranked(professionId, week)
             .Where(l => l.WeeklyScore > 0)
             .Select(l => new LeaderboardEntryDto(1, l.UserId, l.User.DisplayName, l.WeeklyScore, l.MatchesPlayed))
             .FirstOrDefaultAsync(ct);
@@ -74,9 +77,11 @@ public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) 
     public async Task<WeeklyLeaderboardResponse> GetWeeklyAsync(Guid userId, PageQuery page, CancellationToken ct)
     {
         var week = calendar.CurrentWeekStart;
-        var total = await db.WeeklyLeaderboards.CountAsync(l => l.WeekStartDate == week, ct);
+        var professionId = await professions.RequireProfessionIdAsync(userId, ct);
+        var total = await db.WeeklyLeaderboards.CountAsync(
+            l => l.WeekStartDate == week && l.ProfessionId == professionId, ct);
 
-        var rows = await Ranked(week)
+        var rows = await Ranked(professionId, week)
             .Skip(page.Skip)
             .Take(page.PageSize)
             .Select(l => new { l.UserId, l.User.DisplayName, l.WeeklyScore, l.MatchesPlayed })
@@ -90,13 +95,15 @@ public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) 
         return new WeeklyLeaderboardResponse(
             week,
             new PagedResult<LeaderboardEntryDto>(entries, page.Page, page.PageSize, total),
-            await GetStandingAsync(userId, week, ct));
+            await GetStandingAsync(userId, professionId, week, ct));
     }
 
-    public async Task<PagedResult<ChampionDto>> GetChampionsAsync(PageQuery page, CancellationToken ct)
+    public async Task<PagedResult<ChampionDto>> GetChampionsAsync(Guid userId, PageQuery page, CancellationToken ct)
     {
-        var total = await db.WeeklyChampions.CountAsync(ct);
-        var items = await db.WeeklyChampions
+        var professionId = await professions.RequireProfessionIdAsync(userId, ct);
+        var champions = db.WeeklyChampions.Where(c => c.ProfessionId == professionId);
+        var total = await champions.CountAsync(ct);
+        var items = await champions
             .OrderByDescending(c => c.WeekStartDate)
             .Skip(page.Skip)
             .Take(page.PageSize)
@@ -107,8 +114,10 @@ public sealed class LeaderboardService(IAppDbContext db, GameCalendar calendar) 
         return new PagedResult<ChampionDto>(items, page.Page, page.PageSize, total);
     }
 
-    private IQueryable<WeeklyLeaderboard> Ranked(DateOnly week) =>
-        db.WeeklyLeaderboards.Where(l => l.WeekStartDate == week).InRankOrder();
+    private IQueryable<WeeklyLeaderboard> Ranked(int professionId, DateOnly week) =>
+        db.WeeklyLeaderboards
+            .Where(l => l.WeekStartDate == week && l.ProfessionId == professionId)
+            .InRankOrder();
 }
 
 internal static class LeaderboardOrdering

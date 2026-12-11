@@ -9,7 +9,7 @@ namespace JobRank.Application.Leaderboards;
 public interface IWeeklyChampionArchiver
 {
     /// <summary>
-    /// Kapanmış ama şampiyonu kaydedilmemiş tüm haftaları arşivler. İstenildiği kadar çağrılabilir;
+    /// Kapanmış haftalarda şampiyonu kaydedilmemiş tüm meslekleri arşivler. İstenildiği kadar çağrılabilir;
     /// uygulama haftalarca kapalı kalsa bile eksikleri tamamlar. Yeni kayıt sayısını döndürür.
     /// </summary>
     Task<int> ArchiveCompletedWeeksAsync(CancellationToken ct);
@@ -26,19 +26,20 @@ public sealed class WeeklyChampionArchiver(
         // Gecikme payı sayesinde gece yarısından hemen önce gönderilen maçlar da hesaba katılır.
         var openWeek = calendar.WeekStartOf(calendar.UtcNow.AddMinutes(-options.Value.ArchiveDelayMinutes));
 
-        var pendingWeeks = await db.WeeklyLeaderboards
+        var pending = await db.WeeklyLeaderboards
             .Where(l => l.WeekStartDate < openWeek
                         && l.WeeklyScore > 0
-                        && !db.WeeklyChampions.Any(c => c.WeekStartDate == l.WeekStartDate))
-            .Select(l => l.WeekStartDate)
+                        && !db.WeeklyChampions.Any(c => c.WeekStartDate == l.WeekStartDate
+                                                        && c.ProfessionId == l.ProfessionId))
+            .Select(l => new { l.WeekStartDate, l.ProfessionId })
             .Distinct()
-            .OrderBy(week => week)
+            .OrderBy(x => x.WeekStartDate)
             .ToListAsync(ct);
 
         var archived = 0;
-        foreach (var week in pendingWeeks)
+        foreach (var item in pending)
         {
-            if (await ArchiveWeekAsync(week, ct))
+            if (await ArchiveAsync(item.WeekStartDate, item.ProfessionId, ct))
             {
                 archived++;
             }
@@ -47,17 +48,18 @@ public sealed class WeeklyChampionArchiver(
         return archived;
     }
 
-    private async Task<bool> ArchiveWeekAsync(DateOnly week, CancellationToken ct)
+    private async Task<bool> ArchiveAsync(DateOnly week, int professionId, CancellationToken ct)
     {
         var winner = await db.WeeklyLeaderboards
             .AsNoTracking()
-            .Where(l => l.WeekStartDate == week)
+            .Where(l => l.WeekStartDate == week && l.ProfessionId == professionId)
             .InRankOrder()
             .FirstAsync(ct);
 
         db.WeeklyChampions.Add(new WeeklyChampion
         {
             WeekStartDate = week,
+            ProfessionId = professionId,
             UserId = winner.UserId,
             WeeklyScore = winner.WeeklyScore,
             MatchesPlayed = winner.MatchesPlayed,
@@ -70,9 +72,9 @@ public sealed class WeeklyChampionArchiver(
         }
         catch (DbUpdateException)
         {
-            // Başka bir sunucu örneği aynı haftayı bizden önce yazdıysa iş zaten tamamdır.
+            // Başka bir sunucu örneği aynı kaydı bizden önce yazdıysa iş zaten tamamdır.
             db.ChangeTracker.Clear();
-            if (await db.WeeklyChampions.AnyAsync(c => c.WeekStartDate == week, ct))
+            if (await db.WeeklyChampions.AnyAsync(c => c.WeekStartDate == week && c.ProfessionId == professionId, ct))
             {
                 return false;
             }
@@ -80,8 +82,8 @@ public sealed class WeeklyChampionArchiver(
             throw;
         }
 
-        logger.LogInformation("{Week} haftasının şampiyonu arşivlendi: {UserId}, {Score} puan",
-            week, winner.UserId, winner.WeeklyScore);
+        logger.LogInformation("{Week} haftasında {ProfessionId} numaralı mesleğin şampiyonu arşivlendi: {UserId}, {Score} puan",
+            week, professionId, winner.UserId, winner.WeeklyScore);
         return true;
     }
 }

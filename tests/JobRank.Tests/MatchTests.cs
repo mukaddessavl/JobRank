@@ -1,5 +1,4 @@
 using JobRank.Application.Common;
-using JobRank.Application.Leaderboards;
 using JobRank.Application.Matches;
 using JobRank.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -147,14 +146,14 @@ public sealed class MatchTests : IDisposable
         await _test.PlayAsync(first, correct: 0);
 
         await using var db = _test.CreateContext();
-        var service = new LeaderboardService(db, _test.Calendar);
+        var service = _test.CreateLeaderboard(db);
         var page1 = await service.GetWeeklyAsync(third, new PageQuery { PageSize = 2 }, default);
         var page2 = await service.GetWeeklyAsync(second, new PageQuery { Page = 2, PageSize = 2 }, default);
 
         Assert.Equal([(1, "Ada"), (2, "Linus")], page1.Leaderboard.Items.Select(e => (e.Rank, e.DisplayName)));
         Assert.Equal([(3, "Grace")], page2.Leaderboard.Items.Select(e => (e.Rank, e.DisplayName)));
         Assert.Equal((3, 2, 3), (page1.Me.Rank, page2.Me.Rank, page1.Leaderboard.TotalCount));
-        Assert.Equal("Ada", (await service.GetLeaderAsync(_test.Calendar.CurrentWeekStart, default))!.DisplayName);
+        Assert.Equal("Ada", (await service.GetLeaderAsync(_test.DefaultProfessionId, _test.Calendar.CurrentWeekStart, default))!.DisplayName);
     }
 
     [Fact]
@@ -177,7 +176,7 @@ public sealed class MatchTests : IDisposable
         Assert.Equal(0, await ArchiveAsync());
 
         await using var db = _test.CreateContext();
-        var champions = await new LeaderboardService(db, _test.Calendar).GetChampionsAsync(new PageQuery(), default);
+        var champions = await _test.CreateLeaderboard(db).GetChampionsAsync(winner, new PageQuery(), default);
         Assert.Equal(
             [(new DateOnly(2026, 12, 14), "Linus"), (new DateOnly(2026, 12, 7), "Ada")],
             champions.Items.Select(c => (c.WeekStartDate, c.DisplayName)));
@@ -190,6 +189,33 @@ public sealed class MatchTests : IDisposable
         _test.Time.Advance(TimeSpan.FromDays(7));
         var counts = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => Task.Run(ArchiveAsync)));
         Assert.Equal(1, counts.Sum());
+    }
+
+    [Fact]
+    public async Task Each_profession_has_its_own_questions_ranking_and_champion()
+    {
+        var designer = _test.AddProfession("Tasarımcı");
+        var ada = await _test.AddUserAsync("Ada");
+        var zoe = await _test.AddUserAsync("Zoe", designer);
+        await _test.PlayAsync(ada);
+
+        var match = await _test.StartAsync(zoe);
+        _test.Time.Advance(TimeSpan.FromSeconds(60));
+        var result = await _test.SubmitAsync(zoe, match.MatchId, await _test.AnswersAsync(match, correct: 2));
+        Assert.Equal(1, result.WeeklyRank); // Ada'nın puanı daha yüksek ama başka meslekte
+
+        await using var db = _test.CreateContext();
+        var ids = match.Questions.Select(q => q.QuestionId).ToList();
+        Assert.Equal(10, await db.Questions.CountAsync(q => ids.Contains(q.Id) && q.ProfessionId == designer));
+
+        var service = _test.CreateLeaderboard(db);
+        var weekly = await service.GetWeeklyAsync(zoe, new PageQuery(), default);
+        Assert.Equal((1, "Zoe"), (weekly.Leaderboard.TotalCount, weekly.Leaderboard.Items.Single().DisplayName));
+
+        _test.Time.Advance(TimeSpan.FromDays(7));
+        Assert.Equal(2, await ArchiveAsync());
+        Assert.Equal("Ada", (await service.GetChampionsAsync(ada, new PageQuery(), default)).Items.Single().DisplayName);
+        Assert.Equal("Zoe", (await service.GetChampionsAsync(zoe, new PageQuery(), default)).Items.Single().DisplayName);
     }
 
     private async Task<int> ArchiveAsync()

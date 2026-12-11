@@ -106,7 +106,7 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                     b.ToTable("MatchSessions");
                 });
 
-            modelBuilder.Entity("JobRank.Domain.Entities.Question", b =>
+            modelBuilder.Entity("JobRank.Domain.Entities.Profession", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -114,8 +114,34 @@ namespace JobRank.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Category")
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LeaderTitle")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Professions");
+                });
+
+            modelBuilder.Entity("JobRank.Domain.Entities.Question", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CorrectOption")
                         .HasColumnType("int");
@@ -151,19 +177,25 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<int>("ProfessionId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("IsActive", "Difficulty", "Category");
+                    b.HasIndex("ProfessionId", "IsActive", "Difficulty");
 
                     b.ToTable("Questions", t =>
                         {
-                            t.HasCheckConstraint("CK_Questions_Category", "[Category] BETWEEN 1 AND 5");
-
                             t.HasCheckConstraint("CK_Questions_CorrectOption", "[CorrectOption] BETWEEN 0 AND 3");
 
                             t.HasCheckConstraint("CK_Questions_Difficulty", "[Difficulty] BETWEEN 1 AND 3");
@@ -260,6 +292,12 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("ProfessionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -280,6 +318,8 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
+                    b.HasIndex("ProfessionId");
+
                     b.ToTable("Users", (string)null);
                 });
 
@@ -297,6 +337,9 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                     b.Property<int>("MatchesPlayed")
                         .HasColumnType("int");
 
+                    b.Property<int>("ProfessionId")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
@@ -308,9 +351,11 @@ namespace JobRank.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ProfessionId");
+
                     b.HasIndex("UserId");
 
-                    b.HasIndex("WeekStartDate")
+                    b.HasIndex("WeekStartDate", "ProfessionId")
                         .IsUnique();
 
                     b.ToTable("WeeklyChampions");
@@ -327,6 +372,9 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                     b.Property<int>("MatchesPlayed")
                         .HasColumnType("int");
 
+                    b.Property<int>("ProfessionId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("ScoreReachedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -341,11 +389,13 @@ namespace JobRank.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ProfessionId");
+
                     b.HasIndex("UserId", "WeekStartDate")
                         .IsUnique();
 
-                    b.HasIndex("WeekStartDate", "WeeklyScore", "ScoreReachedAtUtc", "Id")
-                        .IsDescending(false, true, false, false)
+                    b.HasIndex("WeekStartDate", "ProfessionId", "WeeklyScore", "ScoreReachedAtUtc", "Id")
+                        .IsDescending(false, false, true, false, false)
                         .HasDatabaseName("IX_WeeklyLeaderboards_Ranking");
 
                     b.ToTable("WeeklyLeaderboards");
@@ -445,6 +495,17 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("JobRank.Domain.Entities.Question", b =>
+                {
+                    b.HasOne("JobRank.Domain.Entities.Profession", "Profession")
+                        .WithMany()
+                        .HasForeignKey("ProfessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Profession");
+                });
+
             modelBuilder.Entity("JobRank.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("JobRank.Domain.Entities.User", "User")
@@ -456,24 +517,50 @@ namespace JobRank.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("JobRank.Domain.Entities.User", b =>
+                {
+                    b.HasOne("JobRank.Domain.Entities.Profession", "Profession")
+                        .WithMany()
+                        .HasForeignKey("ProfessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Profession");
+                });
+
             modelBuilder.Entity("JobRank.Domain.Entities.WeeklyChampion", b =>
                 {
+                    b.HasOne("JobRank.Domain.Entities.Profession", "Profession")
+                        .WithMany()
+                        .HasForeignKey("ProfessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("JobRank.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Profession");
+
                     b.Navigation("User");
                 });
 
             modelBuilder.Entity("JobRank.Domain.Entities.WeeklyLeaderboard", b =>
                 {
+                    b.HasOne("JobRank.Domain.Entities.Profession", "Profession")
+                        .WithMany()
+                        .HasForeignKey("ProfessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("JobRank.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Profession");
 
                     b.Navigation("User");
                 });

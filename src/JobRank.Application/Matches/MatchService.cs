@@ -1,5 +1,6 @@
 using JobRank.Application.Common;
 using JobRank.Application.Leaderboards;
+using JobRank.Application.Professions;
 using JobRank.Domain.Entities;
 using JobRank.Domain.Enums;
 using JobRank.Domain.Rules;
@@ -19,6 +20,7 @@ public sealed class MatchService(
     IQuestionSelector questionSelector,
     IScoreCalculator scoreCalculator,
     ILeaderboardService leaderboard,
+    IProfessionService professions,
     GameCalendar calendar,
     IOptions<GameOptions> options) : IMatchService
 {
@@ -26,6 +28,7 @@ public sealed class MatchService(
 
     public async Task<StartMatchResponse> StartAsync(Guid userId, CancellationToken ct)
     {
+        var professionId = await professions.RequireProfessionIdAsync(userId, ct);
         var now = calendar.UtcNow;
         var today = calendar.LocalDateOf(now);
 
@@ -46,7 +49,7 @@ public sealed class MatchService(
                 $"Günlük {_options.DailyMatchLimit} maç hakkını doldurdun. Yarın tekrar bekleriz.");
         }
 
-        var questionIds = await questionSelector.SelectAsync(userId, ct);
+        var questionIds = await questionSelector.SelectAsync(userId, professionId, ct);
 
         var match = new MatchSession
         {
@@ -88,6 +91,7 @@ public sealed class MatchService(
     {
         var now = calendar.UtcNow;
         var week = calendar.WeekStartOf(now);
+        var professionId = await professions.RequireProfessionIdAsync(userId, ct);
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
@@ -136,10 +140,10 @@ public sealed class MatchService(
         match.CorrectCount = match.Questions.Count(q => q.IsCorrect);
 
         await db.SaveChangesAsync(ct);
-        await leaderboard.AddMatchScoreAsync(userId, week, match.TotalScore, now, ct);
+        await leaderboard.AddMatchScoreAsync(userId, professionId, week, match.TotalScore, now, ct);
         await transaction.CommitAsync(ct);
 
-        var standing = await leaderboard.GetStandingAsync(userId, week, ct);
+        var standing = await leaderboard.GetStandingAsync(userId, professionId, week, ct);
 
         return new SubmitMatchResponse(
             match.Id, match.TotalScore, match.CorrectCount, week, standing.WeeklyScore, standing.Rank,
@@ -214,7 +218,7 @@ public sealed class MatchService(
             match.Id, match.StartedAtUtc, match.ExpiresAtUtc, MatchRules.SecondsPerQuestion,
             Math.Max(0, _options.DailyMatchLimit - playedToday),
             match.Questions.Select(q => new MatchQuestionDto(
-                q.QuestionId, q.Order, q.Question.Category, q.Question.Difficulty, q.Question.Text,
+                q.QuestionId, q.Order, q.Question.Topic, q.Question.Difficulty, q.Question.Text,
                 [q.Question.OptionA, q.Question.OptionB, q.Question.OptionC, q.Question.OptionD])).ToList());
     }
 }

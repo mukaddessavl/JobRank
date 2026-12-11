@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using JobRank.Application.Auth;
 using JobRank.Application.Common;
+using JobRank.Application.Professions;
 using JobRank.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ namespace JobRank.Infrastructure.Auth;
 internal sealed class AuthService(
     UserManager<User> userManager,
     IAppDbContext db,
+    IProfessionService professions,
     TimeProvider timeProvider,
     IOptions<JwtOptions> options) : IAuthService
 {
@@ -21,12 +23,15 @@ internal sealed class AuthService(
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct)
     {
+        await professions.EnsureSelectableAsync(request.ProfessionId, ct);
+
         var user = new User
         {
             Id = Guid.CreateVersion7(),
             UserName = request.Email.Trim(),
             Email = request.Email.Trim(),
             DisplayName = request.DisplayName.Trim(),
+            ProfessionId = request.ProfessionId,
             CreatedAtUtc = timeProvider.GetUtcNow().UtcDateTime
         };
 
@@ -149,8 +154,9 @@ internal sealed class AuthService(
         });
         await db.SaveChangesAsync(ct);
 
+        var me = await professions.GetMeAsync(user.Id, ct);
         return new AuthResponse(
-            user.Id, user.DisplayName, accessToken, accessExpires, refreshToken, refreshExpires);
+            me.UserId, me.DisplayName, me.Role, me.Profession, accessToken, accessExpires, refreshToken, refreshExpires);
     }
 
     private static string Hash(string token) =>

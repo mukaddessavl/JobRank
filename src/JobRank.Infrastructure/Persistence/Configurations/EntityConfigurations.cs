@@ -17,6 +17,16 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
     }
 }
 
+internal sealed class ProfessionConfiguration : IEntityTypeConfiguration<Profession>
+{
+    public void Configure(EntityTypeBuilder<Profession> builder)
+    {
+        builder.Property(p => p.Name).HasMaxLength(60);
+        builder.Property(p => p.LeaderTitle).HasMaxLength(80);
+        builder.HasIndex(p => p.Name).IsUnique();
+    }
+}
+
 internal sealed class QuestionConfiguration : IEntityTypeConfiguration<Question>
 {
     public void Configure(EntityTypeBuilder<Question> builder)
@@ -26,15 +36,17 @@ internal sealed class QuestionConfiguration : IEntityTypeConfiguration<Question>
             t.HasCheckConstraint("CK_Questions_CorrectOption",
                 $"[CorrectOption] BETWEEN 0 AND {MatchRules.OptionCount - 1}");
             t.HasCheckConstraint("CK_Questions_Difficulty", "[Difficulty] BETWEEN 1 AND 3");
-            t.HasCheckConstraint("CK_Questions_Category", "[Category] BETWEEN 1 AND 5");
         });
+        builder.Property(q => q.Topic).HasMaxLength(60);
         builder.Property(q => q.Text).HasMaxLength(1000);
         builder.Property(q => q.OptionA).HasMaxLength(300);
         builder.Property(q => q.OptionB).HasMaxLength(300);
         builder.Property(q => q.OptionC).HasMaxLength(300);
         builder.Property(q => q.OptionD).HasMaxLength(300);
         builder.Property(q => q.Explanation).HasMaxLength(1000);
-        builder.HasIndex(q => new { q.IsActive, q.Difficulty, q.Category });
+        builder.HasIndex(q => new { q.ProfessionId, q.IsActive, q.Difficulty });
+        builder.HasOne(q => q.Profession).WithMany()
+            .HasForeignKey(q => q.ProfessionId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -81,10 +93,12 @@ internal sealed class WeeklyLeaderboardConfiguration : IEntityTypeConfiguration<
         builder.HasIndex(l => new { l.UserId, l.WeekStartDate }).IsUnique();
 
         // Sıralama sorgularının tamamı bu indeksten karşılanır.
-        builder.HasIndex(l => new { l.WeekStartDate, l.WeeklyScore, l.ScoreReachedAtUtc, l.Id })
-            .IsDescending(false, true, false, false)
+        builder.HasIndex(l => new { l.WeekStartDate, l.ProfessionId, l.WeeklyScore, l.ScoreReachedAtUtc, l.Id })
+            .IsDescending(false, false, true, false, false)
             .HasDatabaseName("IX_WeeklyLeaderboards_Ranking");
 
+        builder.HasOne(l => l.Profession).WithMany()
+            .HasForeignKey(l => l.ProfessionId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }
@@ -94,7 +108,9 @@ internal sealed class WeeklyChampionConfiguration : IEntityTypeConfiguration<Wee
     public void Configure(EntityTypeBuilder<WeeklyChampion> builder)
     {
         // Arşivleme işinin idempotent olmasını veritabanı düzeyinde garanti eder.
-        builder.HasIndex(c => c.WeekStartDate).IsUnique();
+        builder.HasIndex(c => new { c.WeekStartDate, c.ProfessionId }).IsUnique();
+        builder.HasOne(c => c.Profession).WithMany()
+            .HasForeignKey(c => c.ProfessionId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -4,6 +4,7 @@ public enum ErrorKind
 {
     Validation,
     Unauthorized,
+    Forbidden,
     NotFound,
     Conflict,
     Unavailable
