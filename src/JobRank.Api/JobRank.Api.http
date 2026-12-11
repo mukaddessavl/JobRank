@@ -1,0 +1,38 @@
+@host = http://localhost:5133
+
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "ada@example.test", "displayName": "Ada", "password": "Parola123" }
+
+###
+@token = buraya-access-token
+
+GET {{host}}/api/home/showcase
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/matches/start
+Authorization: Bearer {{token}}
+
+###
+@matchId = buraya-match-id
+
+POST {{host}}/api/matches/{{matchId}}/submit
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "answers": [
+    { "questionId": 1, "selectedOption": 0, "responseTimeSeconds": 6 },
+    { "questionId": 2, "selectedOption": null, "responseTimeSeconds": 20 }
+  ]
+}
+
+###
+GET {{host}}/api/leaderboard/weekly?page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/leaderboard/champions
+Authorization: Bearer {{token}}

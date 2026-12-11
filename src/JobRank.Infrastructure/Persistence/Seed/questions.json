@@ -1,0 +1,652 @@
+[
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Easy",
+    "text": "Sıralı bir dizide ikili aramanın (binary search) en kötü durum zaman karmaşıklığı nedir?",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(1)",
+      "O(n log n)"
+    ],
+    "correctOption": 0,
+    "explanation": "Her adımda arama aralığı yarıya iner."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Easy",
+    "text": "Son giren elemanın ilk çıktığı (LIFO) veri yapısı hangisidir?",
+    "options": [
+      "Kuyruk (queue)",
+      "Öncelik kuyruğu (heap)",
+      "Yığın (stack)",
+      "Hash tablosu"
+    ],
+    "correctOption": 2,
+    "explanation": "Yığında ekleme ve çıkarma aynı uçtan yapılır."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Easy",
+    "text": "İyi dağılım sağlayan bir hash tablosunda anahtarla arama ortalama ne kadar sürer?",
+    "options": [
+      "O(log n)",
+      "O(1)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "correctOption": 1,
+    "explanation": "Anahtarın özeti doğrudan ilgili kovayı verir; en kötü durumda çakışmalar nedeniyle O(n) olabilir."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Easy",
+    "text": "Bir dizide indeksi bilinen elemana erişim neden O(1)'dir?",
+    "options": [
+      "Elemanlar her zaman sıralı tutulur",
+      "Dizi arka planda hash tablosu kullanır",
+      "İşlemci diziyi paralel olarak tarar",
+      "Adres, başlangıç adresi ve indeksten doğrudan hesaplanır"
+    ],
+    "correctOption": 3,
+    "explanation": "Elemanlar bellekte ardışık ve eşit boyutludur; adres tek bir işlemle bulunur."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Medium",
+    "text": "Kenar ağırlıkları negatif olmayan bir grafta tek kaynaktan en kısa yolları bulmak için hangi algoritma uygundur?",
+    "options": [
+      "Kruskal",
+      "Derinlik öncelikli arama (DFS)",
+      "Topolojik sıralama",
+      "Dijkstra"
+    ],
+    "correctOption": 3,
+    "explanation": "Dijkstra, negatif kenar yokken her adımda en yakın düğümü kesinleştirir."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Medium",
+    "text": "Merge sort'un quicksort'a göre garanti ettiği özellik hangisidir?",
+    "options": [
+      "En kötü durumda da O(n log n) çalışması",
+      "Ek bellek kullanmaması",
+      "Sıralı veride O(1) çalışması",
+      "Karşılaştırma yapmaması"
+    ],
+    "correctOption": 0,
+    "explanation": "Quicksort kötü pivot seçimlerinde O(n²) olabilir; merge sort genellikle O(n) ek bellek ister."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Medium",
+    "text": "Kendini dengelemeyen bir ikili arama ağacına elemanlar küçükten büyüğe sırayla eklenirse ne olur?",
+    "options": [
+      "Ağaç tam dengeli kalır",
+      "Arama O(1) olur",
+      "Ağaç bağlı listeye dönüşür ve arama O(n) olur",
+      "Ekleme işlemi hata verir"
+    ],
+    "correctOption": 2,
+    "explanation": "Her yeni eleman en sağa eklenir. AVL ve kırmızı-siyah ağaçlar bunu dengeleyerek önler."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Medium",
+    "text": "Ağırlıksız bir grafta iki düğüm arasındaki en az kenarlı yolu bulmak için en uygun yöntem hangisidir?",
+    "options": [
+      "Derinlik öncelikli arama (DFS)",
+      "Genişlik öncelikli arama (BFS)",
+      "Prim algoritması",
+      "İkili arama"
+    ],
+    "correctOption": 1,
+    "explanation": "BFS düğümleri kaynağa uzaklık sırasıyla gezer; hedefe ilk varış en kısa yoldur."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Hard",
+    "text": "Dolduğunda kapasitesini iki katına çıkaran bir dinamik diziye eleman eklemenin amortize maliyeti nedir?",
+    "options": [
+      "O(log n)",
+      "O(1)",
+      "O(n)",
+      "O(√n)"
+    ],
+    "correctOption": 1,
+    "explanation": "n eklemedeki toplam kopyalama 2n'den azdır; ekleme başına ortalama sabit kalır."
+  },
+  {
+    "category": "AlgorithmsAndDataStructures",
+    "difficulty": "Hard",
+    "text": "Rastgele sıralı n elemandan heap (yığın ağacı) kurmanın aşağıdan yukarıya yöntemle zaman karmaşıklığı nedir?",
+    "options": [
+      "O(n log n)",
+      "O(log n)",
+      "O(n²)",
+      "O(n)"
+    ],
+    "correctOption": 3,
+    "explanation": "Düğümlerin çoğu yapraklara yakındır ve az kaydırılır; toplam maliyet doğrusal bir seriyle sınırlanır."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Easy",
+    "text": "Bir tabloda her satırı benzersiz tanımlayan ve NULL olamayan kısıt hangisidir?",
+    "options": [
+      "PRIMARY KEY",
+      "FOREIGN KEY",
+      "CHECK",
+      "DEFAULT"
+    ],
+    "correctOption": 0,
+    "explanation": "Birincil anahtar hem benzersizliği hem de NULL olmamayı garanti eder."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Easy",
+    "text": "GROUP BY sonrasında grupları filtrelemek için hangi ifade kullanılır?",
+    "options": [
+      "WHERE",
+      "ORDER BY",
+      "HAVING",
+      "DISTINCT"
+    ],
+    "correctOption": 2,
+    "explanation": "WHERE satırları gruplamadan önce, HAVING grupları gruplamadan sonra filtreler."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Easy",
+    "text": "Sol tablodaki tüm satırları, eşleşme olmasa bile getiren birleştirme türü hangisidir?",
+    "options": [
+      "INNER JOIN",
+      "CROSS JOIN",
+      "LEFT JOIN",
+      "SELF JOIN"
+    ],
+    "correctOption": 2,
+    "explanation": "Eşleşmeyen satırlarda sağ tablonun sütunları NULL gelir."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Easy",
+    "text": "Değeri NULL olan satırları bulmak için doğru koşul hangisidir?",
+    "options": [
+      "sütun = NULL",
+      "sütun IS NULL",
+      "sütun == NULL",
+      "sütun LIKE NULL"
+    ],
+    "correctOption": 1,
+    "explanation": "NULL bilinmeyen değerdir; = ile karşılaştırma TRUE değil UNKNOWN üretir."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Medium",
+    "text": "ACID'deki \"Atomicity\" neyi ifade eder?",
+    "options": [
+      "Verinin şifreli saklanmasını",
+      "İşlemlerin her zaman sırayla çalışmasını",
+      "Onaylanan verinin yedeklenmesini",
+      "İşlemin ya tamamının ya hiçbirinin uygulanmasını"
+    ],
+    "correctOption": 3,
+    "explanation": "Yarıda kalan işlem geri alınır; veritabanında kısmi sonuç kalmaz."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Medium",
+    "text": "(Soyad, Ad) sütunlarındaki bileşik B-tree indeks hangi sorguda arama (seek) için en az işe yarar?",
+    "options": [
+      "WHERE Soyad = 'Kaya'",
+      "WHERE Soyad = 'Kaya' AND Ad = 'Ali'",
+      "WHERE Soyad LIKE 'Ka%'",
+      "WHERE Ad = 'Ali'"
+    ],
+    "correctOption": 3,
+    "explanation": "İndeks önce soyada göre sıralıdır; baştaki sütun koşulda yoksa doğrudan konumlanılamaz."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Medium",
+    "text": "ORM kullanırken sık görülen N+1 sorgu problemi nedir?",
+    "options": [
+      "Liste için bir, her elemanın ilişkisi için ayrıca birer sorgu çalışması",
+      "Bir sorgunun fazladan bir satır döndürmesi",
+      "Her tabloya gereksiz bir indeks eklenmesi",
+      "Bir işlemin N+1 kez yeniden denenmesi"
+    ],
+    "correctOption": 0,
+    "explanation": "İlişkiyi baştan yüklemek (Include, JOIN) veya projeksiyon kullanmak sorunu çözer."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Medium",
+    "text": "Bir tabloya çok sayıda indeks eklemenin en belirgin maliyeti nedir?",
+    "options": [
+      "SELECT sorgularının çalışmaması",
+      "Birincil anahtarın geçersizleşmesi",
+      "Ekleme, güncelleme ve silme işlemlerinin yavaşlaması",
+      "Transaction desteğinin kapanması"
+    ],
+    "correctOption": 2,
+    "explanation": "Her yazma işleminde ilgili indeksler de güncellenir ve ek alan kullanılır."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Hard",
+    "text": "Bir transaction aynı koşulla iki kez sorgu yapıyor ve ikincisinde başka bir işlemin eklediği yeni satırları görüyor. Bu durumun adı nedir?",
+    "options": [
+      "Dirty read",
+      "Phantom read",
+      "Deadlock",
+      "Lost update"
+    ],
+    "correctOption": 1,
+    "explanation": "SQL standardında phantom read'i kesin olarak önleyen yalıtım düzeyi SERIALIZABLE'dır."
+  },
+  {
+    "category": "DatabasesAndSql",
+    "difficulty": "Hard",
+    "text": "READ COMMITTED düzeyinde iki işlem aynı bakiyeyi okuyup uygulamada hesapladığı yeni değeri yazıyor ve biri kayboluyor. Aşağıdakilerden hangisi bunu önler?",
+    "options": [
+      "Okumaları NOLOCK ile yapmak",
+      "UPDATE koşuluna satır sürümünü ekleyip etkilenen satır sayısını denetlemek",
+      "Bakiye sütununa indeks eklemek",
+      "Her SELECT'ten sonra COMMIT çalıştırmak"
+    ],
+    "correctOption": 1,
+    "explanation": "İyimser eşzamanlılık denetiminde sürüm değişmişse 0 satır etkilenir ve işlem yeniden denenir."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Easy",
+    "text": "Yeni bir kaynak başarıyla oluşturulduğunda en uygun HTTP durum kodu hangisidir?",
+    "options": [
+      "204 No Content",
+      "302 Found",
+      "400 Bad Request",
+      "201 Created"
+    ],
+    "correctOption": 3,
+    "explanation": "201 ile birlikte genellikle Location başlığında yeni kaynağın adresi verilir."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Easy",
+    "text": "Sunucudaki durumu değiştirmeden veri okumak için hangi HTTP metodu kullanılır?",
+    "options": [
+      "GET",
+      "POST",
+      "PATCH",
+      "DELETE"
+    ],
+    "correctOption": 0,
+    "explanation": "GET güvenli (safe) ve idempotent bir metottur."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Easy",
+    "text": "Kimliği doğrulanmış ama yetkisi yetersiz kullanıcıya hangi durum kodu dönülmelidir?",
+    "options": [
+      "401 Unauthorized",
+      "404 Not Found",
+      "403 Forbidden",
+      "500 Internal Server Error"
+    ],
+    "correctOption": 2,
+    "explanation": "401 kimlik doğrulamanın eksik veya geçersiz olduğunu, 403 ise yetkinin yetmediğini anlatır."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Easy",
+    "text": "HTTPS, HTTP'ye göre temel olarak ne ekler?",
+    "options": [
+      "TLS ile şifreleme, bütünlük ve sunucu kimliği doğrulaması",
+      "Yanıtların otomatik önbelleklenmesi",
+      "JSON formatı zorunluluğu",
+      "Kullanıcıların otomatik oturum açması"
+    ],
+    "correctOption": 0,
+    "explanation": "TLS, trafiğin yolda okunmasını ve değiştirilmesini engeller."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Medium",
+    "text": "Aşağıdaki HTTP metotlarından hangisi tanımı gereği idempotent değildir?",
+    "options": [
+      "PUT",
+      "POST",
+      "DELETE",
+      "GET"
+    ],
+    "correctOption": 1,
+    "explanation": "Aynı POST isteği tekrarlanırsa birden fazla kaynak oluşabilir; gerekirse idempotency anahtarı kullanılır."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Medium",
+    "text": "İmzalı (JWS) bir JWT'nin payload bölümü için hangisi doğrudur?",
+    "options": [
+      "Yalnızca sunucu okuyabilir",
+      "İstemci güvenle değiştirebilir",
+      "Parola saklamak için uygundur",
+      "Herkes okuyabilir, ancak imza geçersizleşmeden değiştirilemez"
+    ],
+    "correctOption": 3,
+    "explanation": "Payload yalnızca Base64URL ile kodlanır, şifrelenmez; gizli bilgi konulmamalıdır."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Medium",
+    "text": "Tarayıcıdaki CORS mekanizması neyi denetler?",
+    "options": [
+      "Sunucular arası isteklerin şifrelenmesini",
+      "Kullanıcının parolasının gücünü",
+      "Veritabanı bağlantı sayısını",
+      "Bir kaynaktaki betiğin başka bir origin'in yanıtını okuyup okuyamayacağını"
+    ],
+    "correctOption": 3,
+    "explanation": "CORS tarayıcıda uygulanır; API'yi tarayıcı dışı istemcilere karşı korumaz."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Medium",
+    "text": "Sürekli yeni kayıt eklenen büyük bir listede imleç (cursor) tabanlı sayfalamanın offset'e göre avantajı nedir?",
+    "options": [
+      "Derin sayfalarda hızlı kalır ve kayıtlar atlanıp tekrarlanmaz",
+      "Her zaman toplam sayfa sayısını verir",
+      "İstenen sayfa numarasına doğrudan atlar",
+      "İndeks gerektirmez"
+    ],
+    "correctOption": 0,
+    "explanation": "OFFSET atlanan satırları yine de okur ve araya eklenen kayıtlarla sayfalar kayar."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Hard",
+    "text": "Ödeme servisi sürekli zaman aşımına uğrarken çağıran servisin kaynaklarını korumak için istekleri geçici olarak hiç göndermeden reddeden desen hangisidir?",
+    "options": [
+      "Saga",
+      "CQRS",
+      "Circuit breaker",
+      "Repository"
+    ],
+    "correctOption": 2,
+    "explanation": "Devre açıkken istekler hemen başarısız olur; bir süre sonra deneme isteğiyle servisin düzelip düzelmediğine bakılır."
+  },
+  {
+    "category": "WebAndApiArchitecture",
+    "difficulty": "Hard",
+    "text": "Veritabanına yazma ile mesaj kuyruğuna olay göndermenin birbirinden kopmasını (biri başarılı, diğeri başarısız) önlemenin yaygın yolu nedir?",
+    "options": [
+      "Round-robin yük dengeleme",
+      "Transactional outbox",
+      "Önce mesajı gönderip sonra veritabanına yazmak",
+      "API gateway kullanmak"
+    ],
+    "correctOption": 1,
+    "explanation": "Olay, iş verisiyle aynı transaction'da outbox tablosuna yazılır ve ayrı bir süreç tarafından en az bir kez yayımlanır."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Easy",
+    "text": "Çalışma dizinindeki değişiklikleri bir sonraki commit'e hazırlayan komut hangisidir?",
+    "options": [
+      "git push",
+      "git add",
+      "git fetch",
+      "git clone"
+    ],
+    "correctOption": 1,
+    "explanation": "git add değişiklikleri hazırlık alanına (staging area) alır."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Easy",
+    "text": "git pull varsayılan olarak hangi iki işlemi birleştirir?",
+    "options": [
+      "add ve commit",
+      "clone ve checkout",
+      "stash ve push",
+      "fetch ve merge"
+    ],
+    "correctOption": 3,
+    "explanation": "Ayara veya --rebase seçeneğine göre merge yerine rebase de yapılabilir."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Easy",
+    "text": "Sürekli entegrasyonun (CI) temel amacı nedir?",
+    "options": [
+      "Değişiklikleri sık birleştirip otomatik derleme ve testle doğrulamak",
+      "Üretim sunucularını elle güncellemek",
+      "Kod yorumlarını otomatik yazmak",
+      "Tüm branch'leri her gece silmek"
+    ],
+    "correctOption": 0,
+    "explanation": "Sorunlar küçük değişikliklerde ve erken yakalanır."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Easy",
+    "text": "Bir Docker imajı ile konteyner arasındaki ilişki nedir?",
+    "options": [
+      "İmaj, çalışan bir konteynerin günlüğüdür",
+      "İkisi aynı şeydir",
+      "Konteyner, imajın çalışan bir örneğidir",
+      "Konteyner yalnızca imaj indirmeye yarar"
+    ],
+    "correctOption": 2,
+    "explanation": "Aynı imajdan birbirinden yalıtılmış birçok konteyner başlatılabilir."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Medium",
+    "text": "Paylaşılan bir branch'e gönderilmiş hatalı commit'i geçmişi yeniden yazmadan geri almanın yolu nedir?",
+    "options": [
+      "git revert",
+      "git reset --hard ve force push",
+      "git commit --amend",
+      "git rebase -i"
+    ],
+    "correctOption": 0,
+    "explanation": "revert, değişikliği tersine çeviren yeni bir commit oluşturur; ekip arkadaşlarının geçmişi bozulmaz."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Medium",
+    "text": "Dockerfile'da bağımlılık tanım dosyasını kaynak koddan önce kopyalayıp kurulum yapmanın faydası nedir?",
+    "options": [
+      "Konteynerin root yetkisiyle çalışması",
+      "İmajın otomatik şifrelenmesi",
+      "Kod değiştiğinde bağımlılık katmanının önbellekten kullanılması",
+      "Uygulamanın daha az bellek kullanması"
+    ],
+    "correctOption": 2,
+    "explanation": "Bir katman değişince yalnızca o ve sonraki katmanlar yeniden oluşturulur."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Medium",
+    "text": "Yeni sürümü önce kullanıcıların küçük bir bölümüne açıp ölçümlere göre yaygınlaştırma stratejisi hangisidir?",
+    "options": [
+      "Blue-green",
+      "Recreate",
+      "Big bang",
+      "Canary"
+    ],
+    "correctOption": 3,
+    "explanation": "Sorun çıkarsa etki küçük bir grupla sınırlı kalır ve trafik geri çekilir."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Medium",
+    "text": "API anahtarı yanlışlıkla herkese açık bir depoya push edildi. İlk yapılması gereken nedir?",
+    "options": [
+      "Dosyayı silip yeni commit atmak",
+      "Depoyu gizli yapıp aynı anahtarla devam etmek",
+      "Dosyayı .gitignore'a eklemek",
+      "Anahtarı hemen iptal edip yenisini üretmek"
+    ],
+    "correctOption": 3,
+    "explanation": "Anahtar kopyalanmış sayılmalıdır; geçmişi temizlemek tek başına yeterli değildir."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Hard",
+    "text": "git bisect ne işe yarar?",
+    "options": [
+      "Hatayı getiren commit'i ikili aramayla bulmaya",
+      "İki branch'i otomatik birleştirmeye",
+      "Büyük dosyaları iki parçaya bölmeye",
+      "Silinen commit'leri kalıcı olarak temizlemeye"
+    ],
+    "correctOption": 0,
+    "explanation": "İyi ve kötü commit işaretlenir; her adımda aradaki aralık yarıya iner."
+  },
+  {
+    "category": "GitAndDevOps",
+    "difficulty": "Hard",
+    "text": "Kubernetes'te readiness probe başarısız olduğunda ne olur?",
+    "options": [
+      "Konteyner hemen yeniden başlatılır",
+      "Pod başka bir node'a taşınır",
+      "Pod, Service uç noktalarından çıkarılır ve trafik almaz",
+      "Deployment silinir"
+    ],
+    "correctOption": 2,
+    "explanation": "Konteyneri yeniden başlatan liveness probe'dur; readiness yalnızca trafiği keser."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Easy",
+    "text": "Aşağıdakilerden hangisi bir sipariş listesini tutan değişken için en açıklayıcı addır?",
+    "options": [
+      "list1",
+      "pendingOrders",
+      "data",
+      "temp"
+    ],
+    "correctOption": 1,
+    "explanation": "İyi bir ad, yorum gerektirmeden içeriği ve amacı anlatır."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Easy",
+    "text": "DRY ilkesi ne önerir?",
+    "options": [
+      "Her satıra yorum yazılmasını",
+      "Aynı bilginin kodda birden çok yerde tekrarlanmamasını",
+      "Fonksiyonların hiç parametre almamasını",
+      "Testlerin yalnızca üretimde çalışmasını"
+    ],
+    "correctOption": 1,
+    "explanation": "Tekrarlanan bilgi değiştiğinde bazı kopyaların unutulması hataya yol açar."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Easy",
+    "text": "Çalışan programı belirli bir satırda durdurup değişkenleri incelemeyi sağlayan araç nedir?",
+    "options": [
+      "Linter",
+      "Derleyici uyarısı",
+      "Kod formatlayıcı",
+      "Breakpoint"
+    ],
+    "correctOption": 3,
+    "explanation": "Hata ayıklayıcı breakpoint'te durur; adım adım ilerlenip değerler izlenebilir."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Easy",
+    "text": "Yeniden düzenleme (refactoring) sırasında ne değişmemelidir?",
+    "options": [
+      "Kodun dışarıdan gözlenen davranışı",
+      "Değişken adları",
+      "Fonksiyonların uzunluğu",
+      "Dosya yapısı"
+    ],
+    "correctOption": 0,
+    "explanation": "Refactoring iç yapıyı iyileştirir; testler davranışın korunduğunu gösterir."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Medium",
+    "text": "SOLID'deki tek sorumluluk ilkesi (SRP) en iyi nasıl ifade edilir?",
+    "options": [
+      "Bir sınıfta tek bir metot bulunmalıdır",
+      "Her sınıftan tek nesne üretilmelidir",
+      "Bir sınıfın değişmesi için tek bir neden olmalıdır",
+      "Bir sınıf tek bir dosyada kullanılmalıdır"
+    ],
+    "correctOption": 2,
+    "explanation": "Farklı nedenlerle değişen işler ayrıldığında bir değişiklik diğerini bozmaz."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Medium",
+    "text": "Yakalanan bir istisnayı boş catch bloğuyla yutmanın asıl sakıncası nedir?",
+    "options": [
+      "Hata gizlenir ve sorun başka yerde, anlaşılması zor biçimde ortaya çıkar",
+      "Program derlenmez",
+      "İşlemci kullanımı iki katına çıkar",
+      "Catch bloğu bir daha çalışmaz"
+    ],
+    "correctOption": 0,
+    "explanation": "İstisna ya anlamlı biçimde ele alınmalı ya da kaydedilip yukarı iletilmelidir."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Medium",
+    "text": "Üretimde bildirilen bir hatayı düzeltirken en sağlam ilk adım hangisidir?",
+    "options": [
+      "Şüpheli kodu hemen silmek",
+      "Tüm modülü yeniden yazmak",
+      "Hatayı yeniden üreten, başarısız olan bir test yazmak",
+      "Hata mesajını kullanıcıdan gizlemek"
+    ],
+    "correctOption": 2,
+    "explanation": "Test hem nedeni doğrular hem düzeltmenin işe yaradığını gösterir hem de hatanın geri gelmesini önler."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Medium",
+    "text": "Bir sınıfın bağımlılıklarını kendi oluşturmak yerine constructor'dan almasının en önemli faydası nedir?",
+    "options": [
+      "Sınıfın daha az bellek kullanması",
+      "Bağımlılıkların değiştirilebilmesi ve sınıfın yalıtılmış test edilebilmesi",
+      "Constructor'ın daha hızlı çalışması",
+      "Arayüzlere hiç gerek kalmaması"
+    ],
+    "correctOption": 1,
+    "explanation": "Testte gerçek servis yerine sahte bir uygulama verilebilir."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Hard",
+    "text": "Yalnızca yoğun yükte görülen ve loglama eklenince kaybolan bir hatanın en olası nedeni nedir?",
+    "options": [
+      "Yazım hatası",
+      "Eksik paket bağımlılığı",
+      "Yanlış dosya kodlaması",
+      "Yarış durumu (race condition)"
+    ],
+    "correctOption": 3,
+    "explanation": "Loglama zamanlamayı değiştirir ve yarışı gizler; bu tür hatalara \"heisenbug\" da denir."
+  },
+  {
+    "category": "CleanCodeAndDebugging",
+    "difficulty": "Hard",
+    "text": "Rectangle'dan türeyen Square, genişlik atanınca yüksekliği de değiştiriyor ve Rectangle bekleyen kod yanlış sonuç veriyor. Hangi ilke ihlal edilmiştir?",
+    "options": [
+      "Liskov yerine geçme ilkesi (LSP)",
+      "Arayüz ayrımı ilkesi (ISP)",
+      "Bağımlılığı tersine çevirme ilkesi (DIP)",
+      "DRY"
+    ],
+    "correctOption": 0,
+    "explanation": "Alt tip, üst tipin sözleşmesini bozmadan onun yerine kullanılabilmelidir."
+  }
+]
