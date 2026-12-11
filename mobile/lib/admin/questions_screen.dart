@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../theme.dart';
+import '../widgets/arena.dart';
+import '../widgets/motion.dart';
 import '../widgets/paged_list.dart';
 import 'admin_models.dart';
 import 'question_form.dart';
@@ -99,7 +102,13 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
             fetch: (page) =>
                 widget.api.adminQuestions(page, difficulty: _difficulty, search: _search),
             itemBuilder: (context, question) => ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               title: Text(question.text, maxLines: 2, overflow: TextOverflow.ellipsis),
+              trailing: DifficultyBars(
+                difficulties.indexOf(question.difficulty) + 1,
+                color: Theme.of(context).colorScheme.primary,
+                size: 18,
+              ),
               subtitle: Text(
                 '${question.topic}, ${difficultyLabel(question.difficulty).toLowerCase()}'
                 '${question.isActive ? '' : ' (pasif)'}',
@@ -120,26 +129,75 @@ class _Stock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final missing = [
       for (final s in overview.stock)
         if (s.active < s.required)
           '${s.required - s.active} ${difficultyLabel(s.difficulty).toLowerCase()}',
     ];
+    return ColoredBox(
+      color: pine,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              spacing: 10,
+              children: [for (final s in overview.stock) Expanded(child: _StockCell(s))],
+            ),
+            if (!overview.isPlayable) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Maç başlaması için ${missing.join(', ')} aktif soru daha gerekiyor.',
+                style: const TextStyle(color: onPine, height: 1.35),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StockCell extends StatelessWidget {
+  const _StockCell(this.stock);
+
+  final DifficultyStock stock;
+
+  @override
+  Widget build(BuildContext context) {
+    final enough = stock.active >= stock.required;
     return Container(
-      width: double.infinity,
-      color: theme.colorScheme.surfaceContainerHigh,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: pineRaised, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            [for (final s in overview.stock) '${difficultyLabel(s.difficulty)}: ${s.active}']
-                .join('   '),
-            style: theme.textTheme.titleSmall,
+          Row(
+            spacing: 6,
+            children: [
+              DifficultyBars(
+                difficulties.indexOf(stock.difficulty) + 1,
+                color: onPineMuted,
+                size: 13,
+              ),
+              Flexible(
+                child: Text(
+                  difficultyLabel(stock.difficulty),
+                  style: const TextStyle(color: onPineMuted),
+                ),
+              ),
+            ],
           ),
-          if (!overview.isPlayable)
-            Text('Maç başlaması için ${missing.join(', ')} aktif soru daha gerekiyor.'),
+          const SizedBox(height: 4),
+          CountUp(
+            stock.active,
+            style: scoreStyle.copyWith(
+              fontSize: 28,
+              color: enough ? mint : coral,
+              fontFeatures: tabular,
+            ),
+          ),
         ],
       ),
     );

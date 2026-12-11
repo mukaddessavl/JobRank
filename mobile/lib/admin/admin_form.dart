@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/ledge_button.dart';
 import '../widgets/status_views.dart';
 
 FormFieldValidator<String> minLength(int length) =>
@@ -108,13 +109,13 @@ class _AdminFormState extends State<AdminForm> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
-          child: FilledButton(
-            onPressed: _busy
+          child: LedgeButton(
+            onTap: _busy
                 ? null
                 : () {
                     if (_form.currentState!.validate()) _run(widget.onSave);
                   },
-            child: Text(_busy ? 'Kaydediliyor…' : 'Kaydet'),
+            label: _busy ? 'Kaydediliyor…' : 'Kaydet',
           ),
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import 'motion.dart';
 import 'status_views.dart';
 
 /// Aşağı kaydırdıkça sonraki sayfayı getiren, çekince yenilenen liste.
@@ -11,13 +12,19 @@ class PagedList<T> extends StatefulWidget {
     required this.fetch,
     required this.itemBuilder,
     required this.emptyText,
-    this.bottomPadding = 8,
+    this.bottomPadding = 16,
+    this.header,
+    this.headerCount = 0,
   });
 
   final Future<Paged<T>> Function(int page) fetch;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final String emptyText;
   final double bottomPadding;
+
+  /// Listenin üstünde, ilk [headerCount] öğeyi gösteren alan.
+  final Widget Function(BuildContext context, List<T> items)? header;
+  final int headerCount;
 
   @override
   State<PagedList<T>> createState() => _PagedListState<T>();
@@ -63,9 +70,10 @@ class _PagedListState<T> extends State<PagedList<T>> {
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
       if (_error case final error?) return ErrorRetry(error: error, onRetry: _load);
-      if (_hasMore) return const Center(child: CircularProgressIndicator());
+      if (_hasMore) return const Skeleton();
     }
 
+    final rest = _items.skip(widget.headerCount).toList();
     return RefreshIndicator(
       onRefresh: () => _load(refresh: true),
       child: _items.isEmpty
@@ -75,10 +83,26 @@ class _PagedListState<T> extends State<PagedList<T>> {
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.only(top: 8, bottom: widget.bottomPadding),
-              itemCount: _items.length + (_hasMore ? 1 : 0),
+              padding: EdgeInsets.only(
+                top: widget.header == null ? 16 : 0,
+                bottom: widget.bottomPadding,
+              ),
+              itemCount: 1 + rest.length + (_hasMore ? 1 : 0),
               itemBuilder: (context, index) {
-                if (index < _items.length) return widget.itemBuilder(context, _items[index]);
+                if (index == 0) {
+                  return widget.header?.call(context, _items.take(widget.headerCount).toList()) ??
+                      const SizedBox.shrink();
+                }
+                if (index <= rest.length) {
+                  return Reveal(
+                    // Kaydırırken gelen satırlar beklemeden belirir.
+                    order: index <= 9 ? index - 1 : 0,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: Card(child: widget.itemBuilder(context, rest[index - 1])),
+                    ),
+                  );
+                }
                 if (_error case final error?) return ErrorRetry(error: error, onRetry: _load);
                 WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _load() : null);
                 return const Padding(

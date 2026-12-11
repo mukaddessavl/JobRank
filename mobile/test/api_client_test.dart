@@ -123,6 +123,14 @@ void main() {
     expect((await api.startMatch()).timeLeft, const Duration(seconds: 259));
   });
 
+  test('haftanın bitişi İstanbul saatine göre hesaplanır', () {
+    final monday = DateTime(2026, 12, 7);
+    // Pazar 23:30 İstanbul.
+    expect(formatWeekLeft(monday, DateTime.utc(2026, 12, 13, 20, 30)), '30 dakika');
+    expect(formatWeekLeft(monday, DateTime.utc(2026, 12, 11, 17)), '2 gün 4 saat');
+    expect(formatWeekLeft(monday, DateTime.utc(2026, 12, 14)), '0 dakika');
+  });
+
   test('biçimlendirme', () {
     expect([formatScore(0), formatScore(1740), formatScore(1234567)], ['0', '1.740', '1.234.567']);
     expect(formatWeek(DateTime(2026, 12, 7)), '7–13 Aralık 2026');

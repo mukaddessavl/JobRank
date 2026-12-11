@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../admin/admin_entry.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../theme.dart';
+import '../widgets/arena.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/logout.dart';
+import '../widgets/motion.dart';
 import '../widgets/status_views.dart';
 
 /// Mesleği olmayan hesapların uygulamaya girmeden önce gördüğü ekran.
@@ -77,7 +80,7 @@ class _ProfessionScreenState extends State<ProfessionScreen> {
     ),
     body: switch ((_error, _professions)) {
       (final error?, _) => ErrorRetry(error: error, onRetry: _load),
-      (_, null) => const Center(child: CircularProgressIndicator()),
+      (_, null) => const Skeleton(),
       (_, final professions?) => RefreshIndicator(
         onRefresh: _load,
         child: professions.isEmpty
@@ -95,13 +98,42 @@ class _ProfessionScreenState extends State<ProfessionScreen> {
               )
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
                 children: [
-                  for (final profession in professions)
-                    ListTile(
-                      enabled: !_saving,
-                      title: Text(profession.name),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _choose(profession),
+                  const Arena(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
+                          child: Text(
+                            'Kendi mesleğinin sorularını çözecek, meslektaşlarınla yarışacaksın.',
+                            style: TextStyle(fontSize: 17, height: 1.4, color: onPineMuted),
+                          ),
+                        ),
+                        SheetEdge(),
+                      ],
+                    ),
+                  ),
+                  for (final (index, profession) in professions.indexed)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: Reveal(
+                        order: index,
+                        child: Card(
+                          child: ListTile(
+                            enabled: !_saving,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            leading: Avatar(profession.name, size: 46),
+                            title: Text(
+                              profession.name,
+                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => _choose(profession),
+                          ),
+                        ),
+                      ),
                     ),
                 ],
               ),

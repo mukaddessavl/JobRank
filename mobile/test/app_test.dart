@@ -93,7 +93,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
     await tester.tap(find.text('git add'));
     await tester.pumpAndSettle();
-    expect(find.text('130 puan'), findsOneWidget);
+    expect(find.text('130'), findsOneWidget);
     expect(submitted.single, contains('"selectedOption":0'));
 
     await tester.tap(find.text('Ana sayfaya dön'));

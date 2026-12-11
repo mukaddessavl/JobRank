@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../widgets/arena.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/paged_list.dart';
 import '../widgets/status_views.dart';
@@ -66,13 +67,15 @@ class _UsersScreenState extends State<UsersScreen> {
               final details = '${user.email}\n${user.profession?.name ?? 'Mesleğini seçmemiş'}';
               if (user.role == UserRole.superAdmin) {
                 return ListTile(
+                  leading: Avatar(user.displayName),
                   title: Text(user.displayName),
                   subtitle: Text(details),
                   isThreeLine: true,
-                  trailing: const Text('Süper admin'),
+                  trailing: const Icon(Icons.verified_user_rounded, semanticLabel: 'Süper admin'),
                 );
               }
               return SwitchListTile(
+                secondary: Avatar(user.displayName),
                 title: Text(user.displayName),
                 subtitle: Text(details),
                 isThreeLine: true,

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'arena.dart';
+
 /// Yükleme hatası: ne olduğunu söyler ve tekrar denemeyi sağlar.
 class ErrorRetry extends StatelessWidget {
   const ErrorRetry({super.key, required this.error, required this.onRetry});
@@ -14,9 +16,15 @@ class ErrorRetry extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const Icon(Icons.cloud_off_rounded, size: 44),
+          const SizedBox(height: 16),
           Text(errorText(error), textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          OutlinedButton(onPressed: onRetry, child: const Text('Tekrar dene')),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(160, 52)),
+            onPressed: onRetry,
+            child: const Text('Tekrar dene'),
+          ),
         ],
       ),
     ),
@@ -32,11 +40,18 @@ class EmptyMessage extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: Padding(
       padding: const EdgeInsets.all(32),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          JobRankMark(size: 56, third: Theme.of(context).colorScheme.outline),
+          const SizedBox(height: 20),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ],
       ),
     ),
   );

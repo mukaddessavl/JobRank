@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
+import '../widgets/arena.dart';
+import '../widgets/motion.dart';
 import '../widgets/status_views.dart';
 import 'admin_form.dart';
 import 'admin_models.dart';
@@ -53,22 +55,35 @@ class _ProfessionsScreenState extends State<ProfessionsScreen> {
     ),
     body: switch ((_error, _items)) {
       (final error?, _) => ErrorRetry(error: error, onRetry: _load),
-      (_, null) => const Center(child: CircularProgressIndicator()),
+      (_, null) => const Skeleton(),
       (_, []) => const EmptyMessage('Henüz meslek yok. Kullanıcıların seçebilmesi için ekle.'),
       (_, final items?) => RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 96),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            for (final p in items)
-              ListTile(
-                title: Text(p.isActive ? p.name : '${p.name} (pasif)'),
-                subtitle: Text(
-                  '${p.userCount} kullanıcı, ${p.questionCount} aktif soru'
-                  '${p.isPlayable ? '' : '. Oynamak için soru yetersiz.'}',
+            for (final (index, p) in items.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Reveal(
+                  order: index,
+                  child: Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      leading: Avatar(p.name),
+                      title: Text(
+                        p.isActive ? p.name : '${p.name} (pasif)',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        '${p.userCount} kullanıcı, ${p.questionCount} aktif soru'
+                        '${p.isPlayable ? '' : '. Oynamak için soru yetersiz.'}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => _edit(p),
+                    ),
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _edit(p),
               ),
           ],
         ),

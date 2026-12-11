@@ -27,7 +27,7 @@ USB ile bağlı gerçek telefonda `adb reverse tcp:5133 tcp:5133` çalıştırı
 | `lib/match` | Tur kuralları: geri sayım, süre dolması, cevapların toplanması |
 | `lib/screens` | Giriş, meslek seçimi, ana sayfa, maç, sonuç, sıralama, şampiyonlar |
 | `lib/admin` | Soru, meslek ve admin yönetimi; yalnızca yetkili hesaplarda görünür |
-| `lib/widgets` | Ortak liste ve durum görünümleri |
+| `lib/widgets` | Ortak görsel parçalar: yarışma zemini, düğmeler, animasyonlar, listeler |
 
 Puan uygulamada hesaplanmaz; yalnızca cevaplar ve süreler gönderilir.
 
